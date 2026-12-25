@@ -1,0 +1,94 @@
+# Underdrone
+
+Game balap drone 3D di browser dengan kota malam bernuansa Jakarta. Jelajahi kota, cari balapan, modifikasi drone di garasi, dan main bareng teman tanpa login.
+
+## Menjalankan
+
+Perlu Node.js 18 atau lebih baru.
+
+```
+npm install
+npm start
+```
+
+Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat "Satu WiFi" yang muncul di terminal. Kalau tidak terbuka, izinkan Node.js di firewall komputer.
+
+## Isi game
+
+- **Jelajah kota:** terbang bebas di antara gedung, kampung, dan lalu lintas.
+- **5 balapan:** Sirkuit Gang Senggol, Lingkar Bisnis, Kampung Kali, Keliling Kota, dan Duel Raja Gelasan.
+- **5 drone:** Capung, Walet, Kumbang, Elang, Garuda.
+- **Garasi:** motor, baterai, dan baling-baling memengaruhi performa. Neon dan motif untuk gaya.
+- **Baterai:** isi di SPKLU. Kalau habis di jalan, drone diderek dan uang berkurang.
+
+## Kontrol
+
+| Aksi | Keyboard dan mouse | Controller |
+|---|---|---|
+| Maju | W | RT |
+| Rem, mundur | S | LT |
+| Kiri, kanan | A, D | Stik kiri |
+| Naik, turun | E, Q | Stik kiri |
+| Navigasi | Tahan klik kiri | Stik kiri |
+| Putar kamera | Tahan klik kanan | Stik kanan |
+| Turbo | Spasi | A |
+| Masuk garasi, mulai balapan | F | X |
+| Main bareng | G | |
+| Lihat belakang | C | Y |
+| Ganti sudut kamera | V | LB |
+| Peta | N | Select |
+| Jeda | P | Start |
+
+Di HP, tombol muncul di layar.
+
+## Main bareng
+
+- Tiap tab browser yang membuka game menjadi satu pemain.
+- **Ruang umum:** buka alamat biasa, semua orang bertemu di sini.
+- **Ruang pribadi:** Main bareng > Buat ruang pribadi, lalu kirim link-nya.
+- Mulai balapan: datangi titik balapan dan tekan G. Teman menekan G untuk ikut.
+- Pemain yang menutup browser langsung keluar dari balapan.
+
+Uang, drone, dan nama tersimpan di browser masing-masing.
+
+## Memasang di internet
+
+Hosting harus bisa menjalankan Node.js terus-menerus dan mendukung WebSocket. Hosting yang hanya melayani berkas statis atau PHP tidak cukup.
+
+### Render
+
+1. Unggah proyek ini ke GitHub.
+2. Pilih New > Web Service, lalu hubungkan repository-nya.
+3. Build Command `npm install`, Start Command `npm start`.
+
+Paket gratisnya tertidur setelah 15 menit tanpa aktivitas dan butuh sekitar satu menit untuk bangun.
+
+### VPS dengan Nginx
+
+Jalankan `npm install` dan `npm start` lewat pengelola proses seperti systemd atau pm2, lalu teruskan domain ke port 3000:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+}
+```
+
+Baris `Host` wajib ada. Tanpa itu, server menolak sambungan online.
+
+## Pengaturan
+
+| Variabel | Bawaan | Arti |
+|---|---|---|
+| `PORT` | 3000 | Port server |
+| `MAX_PER_ROOM` | 16 | Pemain per ruang |
+| `MAX_TOTAL` | 200 | Pemain di seluruh server |
+
+Buka `/status` untuk melihat jumlah pemain dan ruang.
+
+## Mengembangkan
+
+Peta kode, protokol online, dan cara menguji ada di [AGENTS.md](AGENTS.md).
