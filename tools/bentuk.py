@@ -7,7 +7,7 @@ from mathutils.bvhtree import BVHTree
 
 AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # diisi skrip pemakai. WARNA: bahan -> (warna, kasar, logam). CAT: nama lain untuk warna bagian.
-# Bagian boleh memakai warna langsung: '#rrggbb' = bahan logam, '~#rrggbb' = kilap, '!#rrggbb' = nyala, '_#rrggbb' = polos (kain)
+# Bagian boleh memakai warna langsung: '#rrggbb' = bahan logam, '~#rrggbb' = kilap, '!#rrggbb' = nyala, '_#rrggbb' = polos (kain), '+#rrggbb' = pohon
 WARNA, CAT = {}, {}
 KASAR = [0]   # 1 = bentuk jauh: irisan lebih sedikit dan bagian kecil dibuang, garis besarnya tetap sama
 TUMPUL = [0]  # balok yang lebih tipis dari ini tidak ditumpulkan tepinya, untuk menghemat segitiga
@@ -173,7 +173,7 @@ def mesh(nama, M):
     v, f, bh, uv, nm, wr = [], [], [], [], [], []
     besar = lambda P: np.linalg.norm(np.ptp(np.array(P[0]), 0)) > (.12 if P[2][0] == "!" else .45)
     for pv, pf, m, pu in [p for p in M.P if not KASAR[0] or besar(p)]:
-        o = len(v); c = CAT.get(m, m); wr += [lin(c[-7:]) if '#' in c else (1, 1, 1)] * len(pv); m = {'#': 'logam', '!': 'nyala', '~': 'kilap', '_': 'polos'}.get(c[0], m); v += [G2B(p) for p in pv]; uv += pu or [(.5, .5)] * len(pv); nm.append(m) if m not in nm else None; f += [[a + o for a in q] for q in pf]; bh += [nm.index(m)] * len(pf)
+        o = len(v); c = CAT.get(m, m); wr += [lin(c[-7:]) if '#' in c else (1, 1, 1)] * len(pv); m = {'#': 'logam', '!': 'nyala', '~': 'kilap', '_': 'polos', '+': 'pohon'}.get(c[0], m); v += [G2B(p) for p in pv]; uv += pu or [(.5, .5)] * len(pv); nm.append(m) if m not in nm else None; f += [[a + o for a in q] for q in pf]; bh += [nm.index(m)] * len(pf)
     me = bpy.data.meshes.new(nama); me.from_pydata(v, [], f); me.materials.clear(); [me.materials.append(bahan(n)) for n in nm]; me.polygons.foreach_set('material_index', bh)
     b = bmesh.new(); b.from_mesh(me); U = b.loops.layers.uv.new('UV'); bmesh.ops.recalc_face_normals(b, faces=[q for q in b.faces])
     for q in b.faces:
