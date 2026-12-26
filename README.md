@@ -43,6 +43,7 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
 | Lihat belakang | C | Y |
 | Ganti sudut kamera | V | LB |
 | Peta (geser dengan seret, perbesar dengan roda mouse atau dua jari) | N | Select |
+| Mendarat, matikan atau nyalakan mesin | X | D-pad bawah |
 | Jeda | P | Start |
 
 Di HP, tombol muncul di layar.
@@ -71,6 +72,7 @@ Saat balapan, arah drone mengikuti lintasan, jadi stik kiri dan kanan sama-sama 
 
 Buka peta, lalu pilih marker di peta atau di daftar:
 
+- **Titik sendiri:** klik kanan di peta, atau tahan setengah detik di layar sentuh. Di controller, arahkan dengan stik kanan lalu tekan X.
 - **Tandai:** panah penunjuk arah.
 - **Autopilot:** drone terbang sendiri mengikuti jalan. Baterai tetap berkurang. Tekan tombol gerak untuk membatalkan.
 - **Teleport:** Rp10 rb ditambah Rp2 rb per 100 m.
