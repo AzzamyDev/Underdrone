@@ -1,7 +1,7 @@
 """Uji peta besar, teleport, autopilot, dan cheat.
 
     python tests/peta.py              semua bagian bersamaan
-    python tests/peta.py marker       satu bagian: marker, autopilot, cheat
+    python tests/peta.py marker       satu bagian: marker, titik, autopilot, cheat
 """
 from alat import buka, cek, halaman, jalankan
 
@@ -45,6 +45,19 @@ def autopilot():
         x = pg.evaluate('''() => { const G = droneLiar; G.toCity(-262, 700, 0); G.openMap(); document.querySelector('#pl button').click(); document.querySelector('#pt [data-m=a]').click(); document.querySelector('#pt [data-m=mulai]').click(); G.start(G.EV[1]); return !!G.ap }'''); cek('autopilot mati saat balapan mulai', not x)
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
+def titik():
+    with buka() as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat, 1280, 800); pg.evaluate(AWAL); js = pg.evaluate
+        js('droneLiar.openMap()'); xy = js('''() => { const G = droneLiar, q = document.querySelector('#pc').getBoundingClientRect(); return [q.left + q.width / 2 + (160 - G.PV.x) * G.PV.k, q.top + q.height / 2 + (-560 - G.PV.z) * G.PV.k] }'''); pg.mouse.click(*xy, button='right'); r = js('[droneLiar.PM.s?.n, droneLiar.TITIKM.x, droneLiar.TITIKM.z, droneLiar.sv.tt]')
+        cek('klik kanan menaruh titik', r[0] == 'Titik saya' and abs(r[1] - 160) < 2 and abs(r[2] + 560) < 2 and r[3] == 1, r)
+        pg.click('#pt [data-m=tanda]'); pg.click('#pt [data-m=t]'); pg.click('#pt [data-m=pindah]'); r = js('[Math.hypot(droneLiar.me.X - droneLiar.TITIKM.x, droneLiar.me.Z - droneLiar.TITIKM.z), droneLiar.sv.uang]'); cek('teleport ke titik', r[0] < 3 and r[1] < 200, r)
+        pg.reload(); pg.wait_for_function('window.droneLiar'); cek('titik tersimpan', js('droneLiar.sv.tt') == 1 and abs(js('droneLiar.TITIKM.x') - 160) < 2); pg.evaluate(AWAL)
+        js('droneLiar.openMap()'); js('''() => { const c = document.querySelector('#pc'), q = c.getBoundingClientRect(); c.setPointerCapture = () => {}; const e = t => c.dispatchEvent(new PointerEvent(t, {pointerId: 7, pointerType: 'touch', isPrimary: true, clientX: q.left + 300, clientY: q.top + 200, bubbles: true})); window.x0 = droneLiar.TITIKM.x; e('pointerdown'); window.lepas = () => e('pointerup') }'''); pg.wait_for_timeout(700); js('lepas()'); cek('tahan di layar sentuh memindahkan titik', js('droneLiar.TITIKM.x !== x0 && droneLiar.PM.s === droneLiar.TITIKM'))
+        js('''() => { let t = -1; navigator.getGamepads = () => [{connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({length: 17}, (_, i) => ({pressed: i === t, value: +(i === t)}))}]; const G = droneLiar; Object.assign(G.PV, {x: -200, z: 300}); G.readPad(.016); t = 2; G.readPad(.016); t = -1; G.readPad(.016) }'''); cek('controller: X menaruh titik di bidikan', abs(js('droneLiar.TITIKM.x') + 200) < 40, js('[droneLiar.TITIKM.x, droneLiar.TITIKM.z]'))
+        pg.click('#pt [data-m=hapus]'); cek('titik bisa dihapus', js('droneLiar.sv.tt') == 0 and js('droneLiar.PM.s') is None); js('droneLiar.closeMap()')
+        r = js('''() => { const G = droneLiar, o = {gagal: [], n: 0, atap: 0}; for (let i = 0; i < 26; i++) { G.sv.uang = 900; G.sv.bat = 100; G.toCity([100, -262, 700][i % 3], [-640, 700, 1100][i % 3], 0); const x = -900 + i * 617 % 1800, z = -1600 + i * 911 % 3200, p = G.TITIKM; G.openMap(); G.taruhTitik(x, z); if (p.y > 1) o.atap++; document.querySelector('#pt [data-m=a]').click(); const b = document.querySelector('#pt [data-m=mulai]'); if (!b) { o.gagal.push([x, z, 'rute']); continue } b.click(); o.n++; for (let t = 0; t < 60 * 300 && G.ap; t++) { G.sim(1/60); G.sv.bat = 100 } for (let t = 0; t < 600 && G.me.kd === 'turun'; t++) G.sim(1/60); const m = G.me; if (Math.hypot(p.x - m.X, p.z - m.Z) > 6 || Math.abs(m.y - p.y) > 5) o.gagal.push([x, z, Math.round(p.y), Math.round(m.y), Math.round(Math.hypot(p.x - m.X, p.z - m.Z)), m.kd]) } return o }''')
+        cek('autopilot ke titik acak', len(r['gagal']) <= 1 and r['n'] > 22 and r['atap'] > 2, r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
 def cheat():
     with buka() as (srv, b):
         galat = []; pg = halaman(b, srv.url, galat); pg.evaluate(AWAL); uang = lambda: pg.evaluate('droneLiar.sv.uang'); nitro = lambda: pg.evaluate('droneLiar.nitro')
@@ -70,4 +83,4 @@ def cheat():
                 cd.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         hp.evaluate("document.querySelector('#pause').click()"); usap('l', 'u', 'l', 'r'); cek('usapan: uang', hp.evaluate('droneLiar.sv.uang') == 300, hp.evaluate('droneLiar.sv.uang')); usap('r', 'u', 'r', 'l'); cek('usapan: turbo', hp.evaluate('droneLiar.nitro')); usap('l', 'u', 'l', 'r', j=20); cek('ketukan pendek tidak terhitung', hp.evaluate('droneLiar.sv.uang') == 300)
 
-if __name__ == '__main__': jalankan(__file__, {'marker': marker, 'autopilot': autopilot, 'cheat': cheat})
+if __name__ == '__main__': jalankan(__file__, {'marker': marker, 'titik': titik, 'autopilot': autopilot, 'cheat': cheat})

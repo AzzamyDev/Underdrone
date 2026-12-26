@@ -71,6 +71,8 @@ def ruang():
         galat = []; A, B, C = pemain(b, srv.url, galat, 'Ani'), pemain(b, srv.url + '#ruang-uji1234', galat, 'Budi'), pemain(b, srv.url + '#ruang-uji1234', galat, 'Cici')
         for pg, x in ((A, 100), (B, 110), (C, 120)): ke(pg, x, -640)
         cek('satu ruang pribadi saling terlihat', bertemu(B, 'Cici', 120, -640)); A.wait_for_timeout(500)
+        B.evaluate('droneLiar.openMap()'); r = B.evaluate('''() => { const G = droneLiar, b = document.querySelector('#pl [data-o]'); if (!b) return null; b.click(); return [b.textContent, G.PM.s.n, Math.round(G.PM.s.x), document.querySelectorAll('#pl [data-o]').length] }'''); B.evaluate('droneLiar.closeMap()')
+        cek('pemain lain tampil dan bisa dipilih di peta', r and 'Cici' in r[0] and r[1] == 'Cici' and abs(r[2] - 120) < 3 and r[3] == 1, r)
         cek('ruang umum tidak melihat ruang pribadi', A.evaluate('droneLiar.NT.P.size') == 0 and B.evaluate('droneLiar.NT.P.size') == 1)
         # data palsu dari pemain lain dibatasi sesuai kota
         B.evaluate('''() => { window.jalan = false; droneLiar.NT.room.presence({q: [1, 1e9, 1e9, -1e9, 0, 1e9, 9, 1e9, 1], look: {n: '<b>x</b>', l: [99, 99, 99, 99, 99, 99]}}) }'''); C.wait_for_timeout(500)
