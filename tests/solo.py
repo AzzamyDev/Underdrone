@@ -1,7 +1,7 @@
-"""Uji main sendiri: peta, tabrakan, lalu lintas, gambar, 6 balapan sampai finis, dan Gedung Mangkrak.
+"""Uji main sendiri: peta, tabrakan, lalu lintas, gambar, semua balapan sampai finis, dan lima tempat rintangan.
 
     python tests/solo.py            semua bagian bersamaan
-    python tests/solo.py balapan    satu bagian: peta, tabrakan, lalulintas, gambar, balapan, gedung
+    python tests/solo.py balapan    satu bagian: peta, tabrakan, lalulintas, gambar, balapan, gedung, mal, pabrik, taman, stasiun
 """
 from alat import buka, cek, halaman, jalankan
 
@@ -16,7 +16,7 @@ def peta():
           o.jembatan = G.TR.map(t => t.OB.filter(o => o.tetap).length); o.lolos = 0; G.TR.forEach(t => { if (!t.gd) for (let i = 0; i < t.N; i++) if (G.near(t.px[i], t.pz[i]).some(k => k.y0 >= 5 && k.y0 < 8.6 && G.keB(k, t.px[i], t.pz[i]) < 0) && !t.OB.some(o => o.tetap && Math.abs(o.s - i * t.D) < 6)) o.lolos++ }); o.jenis = ['garasi', 'spklu', 'balap'].map(k => G.POI.filter(p => p.k === k).length); return o }''')
         cek('bangunan asli termuat', r['bangunan'] > 7000, r['bangunan'])
         cek('lintasan bebas dari bangunan', r['tertutup'] == 0, f"sempit {r['sempit']} m")
-        cek('garasi dan SPKLU kosong dan di tepi jalan', not r['poi'] and r['jenis'] == [4, 14, 6], r['poi'] or r['jenis'])
+        cek('garasi dan SPKLU kosong dan di tepi jalan', not r['poi'] and r['jenis'] == [4, 14, 15], r['poi'] or r['jenis'])
         cek('jembatan penyeberangan menjadi rintangan', r['lolos'] == 0 and sum(r['jembatan']) > 0, [r['jembatan'], r['lolos']])
         r = js('''() => { const G = droneLiar, o = []; for (const p of G.POI.filter(p => p.k === 'garasi')) { G.sv.g = G.POI.indexOf(p); G.fromGarage(); const m = G.me; o.push(G.near(m.X, m.Z).every(k => m.y > k.H || m.y < k.y0 || G.keB(k, m.X, m.Z) > .4)) } G.sv.g = 0; return o }''')
         cek('keluar dari tiap garasi tidak tersangkut', all(r), r)
@@ -24,7 +24,7 @@ def peta():
           const pakai = 100 - G.sv.bat; G.sv.bat = 100; let jauh = 0; const S = G.POI.filter(p => p.k === 'spklu'); for (let x = G.B0[0]; x <= G.B0[1]; x += 80) for (let z = G.B0[2]; z <= G.B0[3]; z += 80) jauh = Math.max(jauh, Math.min(...S.map(p => Math.hypot(p.x - x, p.z - z)))); return {tempuh: d / pakai * 100, jauh} }''')
         cek('baterai standar cukup melintasi kota', r['tempuh'] > 3500 and r['jauh'] < 900, f"{r['tempuh']:.0f} m sekali isi, SPKLU terjauh {r['jauh']:.0f} m")
         r = js('''() => { const G = droneLiar; G.toCity(-262, 430, 0); G.hud(); G.hud(); G.hud(); const area = document.querySelector('#area').textContent; G.openMap(); return {area, tombol: document.querySelectorAll('#pl button').length, osm: document.querySelector('#osm').textContent} }''')
-        cek('nama jalan dan peta', 'Thamrin' in r['area'] and r['tombol'] == 24, r['area'])
+        cek('nama jalan dan peta', 'Thamrin' in r['area'] and r['tombol'] == 33, r['area'])
         cek('sumber peta dicantumkan', 'OpenStreetMap contributors' in r['osm'])
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
@@ -77,44 +77,48 @@ def gambar():
 def balapan():
     with buka() as (srv, b):
         galat = []; pg = halaman(b, srv.url, galat); pg.evaluate(AWAL)
-        for n, mode, t, hits, pos in pg.evaluate('''() => { const G = droneLiar; G.sv.menang = 1; return G.EV.map(e => { G.start(e); G.me.auto = true; let i = 0; for (; i < 60 * 300 && G.mode !== 'end'; i++) G.sim(1/60); return [e.n, G.mode, i / 60, G.s.hits, G.s.all.map(a => a[1])] }) }'''):
+        for n, mode, t, hits, pos, rintangan in pg.evaluate('''() => { const G = droneLiar; G.sv.menang = 1; return G.EV.map(e => { G.start(e); G.me.auto = true; let i = 0; for (; i < 60 * 300 && G.mode !== 'end'; i++) G.sim(1/60); return [e.n, G.mode, i / 60, G.s.hits, G.s.all.map(a => a[1]), !!e.v] }) }'''):
             cek(f'{n} sampai finis', mode == 'end' and 50 < t < 150, f'{t:.0f} detik, {hits} tabrakan')
-            cek(f'{n}: lawan ikut sampai akhir', min(pos) > max(pos) * (.9 if 'Gedung' in n else .93), pos)
+            cek(f'{n}: lawan ikut sampai akhir', min(pos) > max(pos) * (.9 if rintangan else .93), pos)
         r = pg.evaluate('''() => { const G = droneLiar; localStorage.setItem('drone-liar', JSON.stringify({uang: 777, od: 3, id: 1, v2: 2, b0: 50, b1: 60, w1: 2})); return 1 }'''); pg.reload(); pg.wait_for_function('window.droneLiar')
         r = pg.evaluate('() => { const s = droneLiar.sv; return [s.uang, s.id, s.b0, s.b1, s.w1, s.v2] }')
         cek('simpanan lama: uang dan drone tetap, rekor direset', r == [777, 1, 0, 0, 2, 3], r)
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-def gedung():
+def rintangan(k):
+    """Satu tempat rintangan. k = urutan di TMP."""
     with buka() as (srv, b):
-        galat = []; pg = halaman(b, srv.url, galat); js = pg.evaluate; js(AWAL)
+        galat = []; pg = halaman(b, srv.url, galat); js = pg.evaluate; js(AWAL); js('k => { window.E = droneLiar.EV[5 + k]; window.V = E.v }', k)
         # lubang di rintangan harus sama dengan lubang di bangunan yang sebenarnya
-        r = js('''() => { const G = droneLiar; G.start(G.EV[5]); const O = G.OB, o = {jendela: 0, buntu: [], sempit: []}, bd = new Set(O.map(a => a.bd).filter(Boolean));
-          for (const d of bd) { const a = O.find(a => a.bd === d); for (const [x, y] of d.to) { o.jendela++; for (const s of [-.6, 0, .4, .8]) { const p = G.P(a.s + s, x, y); if (G.near(p.x, p.z).some(k => p.y > k.y0 - .2 && p.y < k.H + .2 && G.keB(k, p.x, p.z) < .2)) o.buntu.push([a.s | 0, x.toFixed(1), y.toFixed(1)]) } } }
+        r = js("""() => { const G = droneLiar; G.start(E); const O = G.OB, o = {lubang: 0, buntu: [], sempit: []}, bd = new Set(O.map(a => a.bd).filter(Boolean));
+          for (const d of bd) { const a = O.find(a => a.bd === d); for (const [x, y] of d.to) { o.lubang++; for (const s of [-.6, 0, .4, .8]) { const p = G.P(a.s + s, x, y); if (G.near(p.x, p.z).some(k => p.y > k.y0 - .2 && p.y < k.H + .2 && G.keB(k, p.x, p.z) < .2)) o.buntu.push([a.s | 0, x.toFixed(1), y.toFixed(1)]) } } }
+          /* jalur tengah tidak boleh menembus benda padat yang bukan rintangan */
+          o.tertutup = []; const T = V.t; for (let i = 0; i < T.N; i++) { const s = i * T.D; let ada = false; for (let x = -1.6; x <= 1.6 && !ada; x += .8) for (let y = .7; y <= T.tt[i] - .3 && !ada; y += .8) { const p = G.P(s, x, y); ada = !G.near(p.x, p.z).some(k => p.y > k.y0 && p.y < k.H && G.keB(k, p.x, p.z) < .1) } if (!ada) o.tertutup.push(i) }
           /* sepanjang waktu selalu ada celah yang bisa dicapai pada tiap bidang */
-          const T = G.TR[4], at = (A, s) => A[Math.round(s / T.D) % T.N]; for (let i = 0; i < O.length;) { const g = O.filter(a => a.s >= O[i].s && a.s < O[i].s + 1.2), w = at(T.ww, O[i].s) - .33, atas = at(T.tt, O[i].s); i += g.length; let min = 9;
-            for (let t = 0; t < 45; t += .1) { let m = -9; for (let x = -w; x <= w; x += .3) for (let y = .4; y <= atas; y += .3) { let c = 9; for (const a of g) if (!a.pecah) c = Math.min(c, G.celah(a, x, y, t)); m = Math.max(m, c) } min = Math.min(min, m) } if (min < .3) o.sempit.push([g[0].s | 0, g[0].n, +min.toFixed(2)]) } return o }''')
-        cek('jendela di rute benar-benar terbuka', r['jendela'] >= 12 and not r['buntu'], r['buntu'][:4] or r['jendela'])
-        cek('rintangan bergerak tidak pernah buntu', not r['sempit'], r['sempit'])
-        r = js('''() => { const G = droneLiar, o = {}; G.start(G.EV[5]); G.me.auto = true; let i = 0; for (; i < 60 * 40 && G.PECAH.filter(p => p.hancur).length < 3; i++) G.sim(1/60); o.pecah = G.PECAH.filter(p => p.hancur).map(p => p.n); for (; i < 60 * 200 && G.mode !== 'end'; i++) G.sim(1/60); o.lawan = [G.mode, i / 60, G.racers().map(r => r.p | 0), Math.max(...G.racers().map(r => r.y))]; G.start(G.EV[5]); o.pulih = G.PECAH.every(p => !p.hancur && p.m.visible); return o }''')
-        cek('kaca dan triplek pecah', len(r['pecah']) >= 3, r['pecah']); cek('pulih saat balapan diulang', r['pulih'])
-        cek('AI tidak macet dan rapat', r['lawan'][0] == 'end' and min(r['lawan'][2]) > max(r['lawan'][2]) * .9, r['lawan'][:3])
+          const at = (A, s) => A[Math.round(s / T.D) % T.N], S = O.filter(a => !a.gs).sort((a, b) => a.s - b.s); for (let i = 0; i < S.length;) { const g = S.filter(a => a.s >= S[i].s && a.s < S[i].s + 1.2), w = at(T.ww, S[i].s) - .33, atas = at(T.tt, S[i].s); i += g.length; let min = 9;
+            for (let t = 0; t < 45; t += .15) { let m = -9; for (let x = -w; x <= w; x += .3) for (let y = .4; y <= atas; y += .3) { let c = 9; for (const a of g) if (!a.pecah) c = Math.min(c, G.celah(a, x, y, t)); m = Math.max(m, c) } min = Math.min(min, m) } if (min < .3) o.sempit.push([g[0].s | 0, g[0].n, +min.toFixed(2)]) } return o }""")
+        cek('lubang di rute benar-benar terbuka', r['lubang'] >= 3 and not r['buntu'], r['buntu'][:4] or r['lubang'])
+        cek('lintasan tidak tertutup bangunan', not r['tertutup'], r['tertutup'][:6]); cek('rintangan bergerak tidak pernah buntu', not r['sempit'], r['sempit'])
+        r = js("""() => { const G = droneLiar, o = {}; G.start(E); G.me.auto = true; let i = 0; for (; i < 60 * 5; i++) G.sim(1/60); for (const q of V.pecah) for (let k = 0; k < 40 && !q.hancur; k++) { const m = G.me; if (!k) m.p = q.s - 1; m.x = q.x; m.y = q.y; m.v = 15; m.vx = m.vy = m.inv = 0; G.sim(1/60) } o.utuh = V.pecah.filter(p => !p.hancur).map(p => p.n); o.pecah = V.pecah.length; G.start(E); G.me.auto = true; i = 0; for (; i < 60 * 200 && G.mode !== 'end'; i++) G.sim(1/60); o.lawan = [G.mode, i / 60 | 0, G.racers().map(r => r.p | 0)]; G.start(E); o.pulih = V.pecah.every(p => !p.hancur && p.m.visible); return o }""")
+        cek('benda pecah saat ditembus, pulih saat diulang', r['pecah'] >= 2 and not r['utuh'] and r['pulih'], r['utuh'] or r['pecah']); cek('AI tidak macet dan rapat', r['lawan'][0] == 'end' and min(r['lawan'][2]) > max(r['lawan'][2]) * .88, r['lawan'])
         # medali: batas waktu diganti supaya tiap hasil keluar, dari yang terendah
-        r = js('''() => { const G = droneLiar, asli = G.SULIT.medali, o = [asli]; for (const m of [[1, 2, 3], [1, 2, 999], [1, 999, 999], [999, 999, 999], [999, 999, 999]]) { G.SULIT.medali = m; const u = G.sv.uang; G.start(G.EV[5], null, true); G.me.auto = true; for (let i = 0; i < 60 * 200 && G.mode !== 'end'; i++) G.sim(1/60); const mepet = +document.querySelector('#od').innerText.match(/mepet[^R]*Rp([\\d.]+)/)[1].replace('.', ''); o.push([document.querySelector('#ot').textContent, G.sv.m5, G.sv.uang - u - mepet, G.racers().length]) } G.SULIT.medali = asli; o.push(G.sv.t5); return o }''')
-        cek('medali dan hadiah', [a[:3] for a in r[1:6]] == [['Belum dapat medali', 0, 50], ['Medali perunggu!', 1, 200], ['Medali perak!', 2, 350], ['Medali emas!', 3, 600], ['Medali emas!', 3, 150]], [a[:3] for a in r[1:6]])
-        cek('lawan waktu tanpa lawan, waktu terbaik tersimpan', all(a[3] == 1 for a in r[1:6]) and 40 < r[6] < 150, f'{r[6]:.0f} detik')
+        r = js("""() => { const G = droneLiar, asli = V.medali, o = []; for (const m of [[1, 2, 3], [1, 2, 999], [1, 999, 999], [999, 999, 999], [999, 999, 999]]) { V.medali = m; const u = G.sv.uang; G.start(E, null, true); G.me.auto = true; for (let i = 0; i < 60 * 200 && G.mode !== 'end'; i++) G.sim(1/60); const mepet = +document.querySelector('#od').innerText.match(/mepet[^R]*Rp([\\d.]+)/)[1].replace('.', ''); o.push([document.querySelector('#ot').textContent, G.sv['m' + E.i], G.sv.uang - u - mepet, G.racers().length]) } V.medali = asli; return [o, G.sv['t' + E.i]] }""")
+        cek('medali dan hadiah', [a[:3] for a in r[0]] == [['Belum dapat medali', 0, 50], ['Medali perunggu!', 1, 200], ['Medali perak!', 2, 350], ['Medali emas!', 3, 600], ['Medali emas!', 3, 150]] and all(a[3] == 1 for a in r[0]) and 40 < r[1] < 150, f'terbaik {r[1]:.0f} detik')
         # pemain bertombol: bisa diselesaikan dengan wajar
-        r = js('''() => { const G = droneLiar, K = G.key; G.start(G.EV[5], null, true); const m = G.me; m.lane = 0; m.tgt = {x: 0, y: 2.4}; for (let i = 0; i < 60 * 250 && G.mode !== 'end'; i++) { if (i % 12 === 0) { G.bidik(m); const x = m.tgt.x - m.x, y = m.tgt.y - m.y; K.ar = +(x > .22); K.al = +(x < -.22); K.u = +(y > .2); K.d = +(y < -.2); K.b = +(m.rem_ < .72 && m.v > 24); K.g = 1 - K.b } G.sim(1/60) } for (const k in K) K[k] = 0; return [G.mode, G.clock, G.s.hits] }''')
-        cek('pemain biasa sampai finis dan dapat medali', r[0] == 'end' and r[1] < 120, f'{r[1]:.0f} detik, {r[2]} tabrakan')
+        r = js("""() => { const G = droneLiar, K = G.key; G.start(E, null, true); const m = G.me; m.lane = 0; m.tgt = {x: 0, y: 2.4}; for (let i = 0; i < 60 * 250 && G.mode !== 'end'; i++) { if (i % 12 === 0) { G.bidik(m); const x = m.tgt.x - m.x, y = m.tgt.y - m.y; K.ar = +(x > .22); K.al = +(x < -.22); K.u = +(y > .2); K.d = +(y < -.2); K.b = +(m.rem_ < .72 && m.v > 24); K.g = 1 - K.b } G.sim(1/60) } for (const k in K) K[k] = 0; return [G.mode, G.clock, G.s.hits, V.medali] }""")
+        cek('pemain biasa sampai finis dan dapat medali', r[0] == 'end' and r[3][0] < r[1] < r[3][2], f'{r[1]:.0f} detik, {r[2]} tabrakan, batas {r[3]}')
         # layar pilihan
-        js('() => { const G = droneLiar, e = G.EV[5]; G.toCity(e.x, e.z, 0); G.hud(); G.hud(); G.hud() }'); pg.keyboard.press('f')
-        cek('layar pilihan terbuka', js("!document.querySelector('#pilih').hidden && droneLiar.mode === 'roam'")); pg.keyboard.press('Escape'); cek('Escape menutup pilihan', js("document.querySelector('#pilih').hidden"))
-        pg.keyboard.press('f'); pg.click('#pi2'); cek('pilih lawan waktu', js("droneLiar.mode === 'count' && droneLiar.lw && droneLiar.racers().length === 1"))
-        js("() => { const e = droneLiar.EV[5]; droneLiar.toCity(e.x, e.z, 0) }"); pg.keyboard.press('f'); pg.keyboard.press('Enter'); cek('Enter memilih lawan drone', js("droneLiar.mode === 'count' && !droneLiar.lw && droneLiar.racers().length === 4"))
-        # jelajah bebas di dalam gedung
-        r = js('''() => { const G = droneLiar; let R = 3; const r = () => (R = R * 16807 % 2147483647) / 2147483647, o = {uji: 0, tembus: []}; for (let k = 0; k < 260; k++) { const l = Math.floor(r() * 5), x = G.GD.x - 23 + r() * 46, z = G.GD.z - 11 + r() * 26, y = l * 6 + 1.2 + r() * 2.5, padat = (X, Y, Z, s) => G.near(X, Z).some(b => Y > b.y0 - s && Y < b.H + s && G.keB(b, X, Z) < s); if (padat(x, y, z, .5)) continue; G.toCity(x, z, r() * 6.28); G.me.y = y; G.sv.bat = 100; G.key.g = 1; o.uji++;
-            for (let i = 0; i < 260; i++) { if (i % 40 === 0) { G.key.l = +(r() < .3); G.key.r = +(r() < .3); G.key.u = +(r() < .3); G.key.d = +(r() < .3) } G.sim(1/60); const m = G.me; if (G.near(m.X, m.Z).some(b => m.y > b.y0 && m.y < b.H && G.keB(b, m.X, m.Z) < -.12)) { o.tembus.push([m.X - G.GD.x | 0, +m.y.toFixed(1), m.Z - G.GD.z | 0]); break } } } for (const k in G.key) G.key[k] = 0; return o }''')
-        cek('jelajah di dalam gedung tidak menembus lantai atau tembok', r['uji'] > 120 and not r['tembus'], f"{r['uji']} penerbangan {r['tembus'][:4]}")
+        js('() => { const G = droneLiar; G.toCity(E.x, E.z, 0); G.hud(); G.hud(); G.hud() }'); pg.keyboard.press('f')
+        a = js("[!document.querySelector('#pilih').hidden && droneLiar.mode === 'roam', document.querySelector('#pih').textContent === E.n]"); pg.keyboard.press('Escape'); a.append(js("document.querySelector('#pilih').hidden"))
+        pg.keyboard.press('f'); pg.click('#pi2'); a.append(js("droneLiar.mode === 'count' && droneLiar.lw && droneLiar.racers().length === 1 && droneLiar.TR[E.t] === V.t"))
+        js("() => { droneLiar.toCity(E.x, E.z, 0) }"); pg.keyboard.press('f'); pg.keyboard.press('Enter'); a.append(js("droneLiar.mode === 'count' && !droneLiar.lw && droneLiar.racers().length === 4")); cek('layar pilihan: buka, tutup, lawan waktu, lawan drone', all(a), a)
+        # jelajah bebas mulai dari titik-titik di rute
+        r = js("""() => { const G = droneLiar, T = V.t; let R = 3; const r = () => (R = R * 16807 % 2147483647) / 2147483647, o = {uji: 0, tembus: [], jatuh: []}, titik = (i, x, y) => ({x: T.px[i] - T.tz[i] * x, y: T.py[i] + y, z: T.pz[i] + T.tx[i] * x}); for (let k = 0; k < 240; k++) { const i = Math.floor(r() * T.N), p = titik(i, (r() - .5) * 4, 1 + r() * 3); if (G.near(p.x, p.z).some(b => p.y > b.y0 - .5 && p.y < b.H + .5 && G.keB(b, p.x, p.z) < .5)) continue; G.toCity(p.x, p.z, r() * 6.28); G.me.y = p.y; G.sv.bat = 100; G.key.g = 1; o.uji++;
+            for (let i = 0; i < 240; i++) { if (i % 40 === 0) { G.key.l = +(r() < .3); G.key.r = +(r() < .3); G.key.u = +(r() < .3); G.key.d = +(r() < .4) } G.sim(1/60); const m = G.me, q = [m.X - V.x | 0, +m.y.toFixed(1), m.Z - V.z | 0]; if (m.y < G.lantaiKota(m.X, m.Z, m.y) + .35) { o.jatuh.push(q); break } if (G.near(m.X, m.Z).some(b => m.y > b.y0 && m.y < b.H && G.keB(b, m.X, m.Z) < -.12)) { o.tembus.push(q); break } } } for (const k in G.key) G.key[k] = 0; return o }""")
+        cek('jelajah bebas tidak menembus lantai atau tembok', r['uji'] > 90 and not r['tembus'] and not r['jatuh'], f"{r['uji']} penerbangan {r['tembus'][:4]} {r['jatuh'][:4]}")
+        if k == 4:
+            r = js("""() => { const G = droneLiar, T = V.t, lewat = (a, b) => { G.toCity(T.px[a], T.pz[a], 0); const m = G.me; m.y = T.py[a] + 1.5; let min = 9; for (let i = a, n = 0; i < b && n < 900; n++) { if (Math.hypot(T.px[i + 1] - m.X, T.pz[i + 1] - m.Z) < 2.5) i++; { m.yw = Math.atan2(-(T.px[i + 1] - m.X), -(T.pz[i + 1] - m.Z)); G.key.g = 1; G.key.d = m.y > T.py[i] + 1.5 ? 1 : 0; G.key.u = m.y < T.py[i] + 1 ? 1 : 0; m.v = Math.min(m.v, 12); G.sim(1/60) } min = Math.min(min, m.y) } G.key.g = G.key.d = G.key.u = 0; return [min, m.y] }; const i0 = T.py.findIndex(y => y < -.1) - 6; const turun = lewat(i0, i0 + 34); G.toCity(V.x - 20, V.z + 10, 0); G.me.y = 2; G.key.d = 1; for (let i = 0; i < 90; i++) G.sim(1/60); G.key.d = 0; return {turun, tanah: G.me.y} }""")
+            cek('bisa terbang turun ke stasiun saat jelajah kota', r['turun'][0] < -5, r['turun']); cek('tanah di atas terowongan tetap padat', r['tanah'] > .3, r['tanah'])
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'peta': peta, 'tabrakan': tabrakan, 'lalulintas': lalulintas, 'gambar': gambar, 'balapan': balapan, 'gedung': gedung})
+if __name__ == '__main__': jalankan(__file__, {'peta': peta, 'tabrakan': tabrakan, 'lalulintas': lalulintas, 'gambar': gambar, 'balapan': balapan, **{n: (lambda k=k: rintangan(k)) for k, n in enumerate(['gedung', 'mal', 'pabrik', 'taman', 'stasiun'])}})

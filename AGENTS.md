@@ -19,7 +19,7 @@ node tools/kota.mjs          # buat ulang public/kota.js; --segar untuk mengambi
 
 pip install playwright       # sekali saja, untuk uji
 playwright install chromium
-python tests/solo.py         # peta, tabrakan, lalu lintas, gambar, 6 balapan, Gedung Mangkrak. Satu bagian: python tests/solo.py balapan
+python tests/solo.py         # peta, tabrakan, lalu lintas, gambar, 15 balapan, 5 tempat rintangan. Satu bagian: python tests/solo.py balapan
 python tests/remote.py        # remote DJI dengan port serial tiruan
 python tests/online.py       # 3 browser: balapan, keluar, macet, server mati, ruang pribadi
 ```
@@ -45,13 +45,13 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Bagian | Isi penting |
 |---|---|
 | Data simpanan | `SHOP` (suku cadang dan drone), `perf()`, `sv` (simpanan pemain) |
-| Lintasan | `TR[]` dari `KOTA.lintasan`, rute Gedung Mangkrak (`TR[4]`) dan setelan kesulitannya `SULIT`, `useTrack(i)`, `TOP` (batas tinggi saat balapan), `DS` (ukuran drone) |
+| Lintasan | `TR[]` dari `KOTA.lintasan`, `TMP[]` (lima tempat rintangan: rute, tinggi, medali, kemampuan lawan, lampu), `useTrack(i)`, `TOP` (batas tinggi saat balapan), `DS` (ukuran drone) |
 | Panggung | `U` (uniform bersama), `lampu()`, shader fasad `FACADE`, `patch()` |
 | Tabrakan dan bentuk | `solidB()` kotak miring, `solidP()` poligon, `near()`, `keB()` (jarak ke dinding), `Geo()` |
 | Petak dunia | `TL` (petak 250 m), `MT` (bahan bersama), `SM` dan `ED` (graf jalan), `keJalan()` |
 | Kota | `POI` (garasi, SPKLU, balapan), `EV` (daftar balapan), gedung, tanah, marka, rel, penyeberangan |
 | Landmark | Monas, Bundaran HI, Istiqlal, Katedral, Istana Merdeka |
-| Gedung Mangkrak | `dinding()`, `benda()`, `pintu()`, `ayun()`, `pecah()`, `celah()` (jarak ke rintangan), `gedungHidup()` |
+| Tempat rintangan | `tempat()` (kerangka bersama), `dinding()`, `benda()`, `pintu()`, `kipas()`, `ayun()`, `ban()`, `lift()`, `pintuGeser()`, `pecah()`, `celah()` (jarak ke rintangan), `tempatHidup()`. Isi tiap tempat di bawahnya |
 | Hanya gambar yang terlihat | `saring()` (petak terlihat), `perabot()` (benda kecil dibuat saat didekati), peta cahaya |
 | Lalu lintas Jakarta | `drive()`, `muncul()`, `lanjut()` (pilih belokan), KRL |
 | Drone | `mkDrone()`: bentuk bodi, motor, baterai, baling-baling |
@@ -76,8 +76,12 @@ Aturan gambar kota:
 Lintasan bertingkat dan rintangan:
 - Titik lintasan boleh punya `py` (tinggi dasar) dan `tt` (tinggi langit-langit). `P(s,x,y)` sudah menambahkan `py`, jadi `y` selalu dihitung dari lantai lintasan. Lintasan jalanan tidak memakainya.
 - Rintangan `OB`: `{s,x,y,hx,hy}` ditambah `z` (padat, memantul), `f(t)` (bergerak), `g(x,y,t)` (bentuk khusus), `aman(t)` (titik lewat untuk AI), `pecah` (bisa ditembus), `bd` (satu bidang tembok). Waktu `t` adalah waktu balapan supaya sama untuk pemain online.
-- Di gedung, gambar, tabrakan jelajah, dan rintangan balapan dibuat dari satu panggilan `dinding()`. Ubah lubangnya di situ saja.
-- AI di gedung memakai `bidik()`, di jalan memakai cara lama.
+- `gs(t)` menggeser rintangan sepanjang lintasan (kereta, kuda komidi).
+- Lahan tiap tempat ditulis di `TEMPAT` pada `tools/kota.mjs`; cari lahan kosong dengan `--lahan`.
+- Stasiun Hantu ada di bawah tanah: `rongga`, `dasar`, dan `buka` di `TMP`. `lantaiKota()` memberi tinggi lantai saat jelajah.
+- Nomor `EV` dipakai simpanan dan online, jadi jangan digeser: 0-3 jalanan, 4 duel, 5-9 tempat rintangan, 10-14 jalanan tambahan.
+- Di tempat rintangan, gambar, tabrakan jelajah, dan rintangan balapan dibuat dari satu panggilan `dinding()`. Ubah lubangnya di situ saja.
+- AI di tempat rintangan memakai `bidik()`, di jalan memakai cara lama.
 
 Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah scene, `R` adalah renderer, `T` adalah THREE. Jangan dipakai ulang di lingkup luar.
 
@@ -94,7 +98,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - **Kota** adalah Jakarta Pusat asli dari OpenStreetMap. Kota petak lama sudah diganti, jangan dikembalikan.
 - **Hanya yang terlihat yang digambar.** Pertahankan saat menambah isi kota.
 - **Kabut bercahaya** tidak dipilih pemilik.
-- **Gedung Mangkrak:** jendela adalah jalurnya, menabrak hanya melambatkan (tanpa nyawa). Rintangan berbahaya (listrik, uap) dan jalur pintas tidak dipilih. Bangunannya fiktif di lahan kosong, jangan dipindah ke gedung asli.
+- **Tempat rintangan** ada lima: Gedung Mangkrak, Mal Sepi, Pabrik Tua, Taman Ria Sunyi, Stasiun Hantu. Jendela dan lubang adalah jalurnya, menabrak hanya melambatkan (tanpa nyawa). Rintangan berbahaya (listrik, uap) dan jalur pintas tidak dipilih. Bangunannya fiktif di lahan kosong, jangan dipindah ke gedung asli.
 - **Arena balapan** sudah dipersempit 20%.
 - **Grafik:** nuansa Jakarta, sedikit mendekati realistis, jalan tidak terlalu memantulkan cahaya.
 - **Asap** di belakang drone tipis seperti asap, bukan garis padat.
@@ -106,7 +110,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - Baterai hanya berkurang di kota. Isi di SPKLU, Rp500 per persen.
 - Baterai habis: diderek ke SPKLU terdekat, bayar paling banyak Rp150 rb, baterai menjadi 30%.
 - Duel Raja Gelasan terbuka setelah menang satu balapan sendirian.
-- Gedung Mangkrak punya dua cara main: lawan 3 drone, dan lawan waktu (`lw`) dengan medali. Hadiah medali penuh hanya saat naik tingkat, mengulang dapat seperempatnya.
+- Tempat rintangan punya dua cara main: lawan 3 drone, dan lawan waktu (`lw`) dengan medali. Hadiah medali penuh hanya saat naik tingkat, mengulang dapat seperempatnya.
 - Batas tinggi terbang di kota tergantung jenis drone (`ceil`).
 - Suku cadang dan jenis drone memengaruhi kecepatan, tarikan, kelincahan, turbo, dan baterai.
 

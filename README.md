@@ -16,8 +16,13 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
 ## Isi game
 
 - **Jelajah kota:** ±2 × 3,5 km dan 7.624 bangunan sesuai peta. Ada Monas, Bundaran HI, Istiqlal, Katedral, Istana Merdeka, Thamrin, gang Kebon Kacang, Menteng, dan KRL layang.
-- **5 balapan di jalan asli:** Sirkuit Kebon Kacang, Lingkar Thamrin, Menteng Malam, Keliling Monas, dan Duel Raja Gelasan.
-- **Gedung Mangkrak:** balapan rintangan di gedung empat lantai yang tidak selesai dibangun. Terbang keluar masuk jendela, lewati kipas raksasa, pintu gulung, dan ayunan crane, tembus kaca dan triplek, naik ke atap, lalu menukik turun. Bisa lawan 3 drone, bareng teman, atau sendirian mengejar medali emas (1:20), perak (1:35), dan perunggu (2:00).
+- **10 balapan di jalan asli:** Sirkuit Kebon Kacang, Lingkar Thamrin, Menteng Malam, Keliling Monas, Duel Raja Gelasan, Lingkar Istiqlal, Abdul Muis Malam, Gondangdia Kencang, Putaran Suropati, dan Gang Kampung Bali.
+- **5 tempat rintangan:** lawan 3 drone, bareng teman, atau sendirian mengejar medali emas, perak, dan perunggu.
+  - **Gedung Mangkrak:** keluar masuk jendela sampai atap, lalu menukik turun.
+  - **Mal Sepi:** pecahkan etalase, hindari lift, keluar lewat atap kaca.
+  - **Pabrik Tua:** mesin pres, roda gigi, ban berjalan, dan lubang atap.
+  - **Taman Ria Sunyi:** rel roller coaster, bianglala, dan rumah hantu.
+  - **Stasiun Hantu:** terowongan bawah tanah dengan kereta yang masih lewat.
 - **5 drone:** Capung, Walet, Kumbang, Elang, Garuda.
 - **Garasi:** motor, baterai, dan baling-baling memengaruhi performa. Neon dan motif untuk gaya.
 - **Baterai:** isi di SPKLU. Kalau habis di jalan, drone diderek dan uang berkurang.
