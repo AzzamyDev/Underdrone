@@ -25,6 +25,7 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
   - **Stasiun Hantu:** terowongan bawah tanah dengan kereta yang masih lewat.
 - **6 drone:** Capung, Walet, Kumbang, Elang, Garuda, dan Layangan.
 - **Garasi:** motor, baterai, dan baling-baling memengaruhi performa. Neon dan motif untuk gaya.
+- **Cuaca:** cerah, berawan, kabut, gerimis, hujan, badai, dan sesekali salju. Sama untuk semua pemain online, atau pilih sendiri di Kontrol. Angin makin kuat di tempat tinggi.
 - **Baterai:** isi di SPKLU. Kalau habis di jalan, drone diderek dan uang berkurang.
 
 ## Kontrol
