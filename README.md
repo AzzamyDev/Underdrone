@@ -1,6 +1,6 @@
 # Underdrone
 
-Game balap drone 3D di browser dengan kota malam bernuansa Jakarta. Jelajahi kota, cari balapan, modifikasi drone di garasi, dan main bareng teman tanpa login.
+Game balap drone 3D di browser di Jakarta Pusat malam hari, dari Monas sampai Bundaran HI, dengan jalan dan bangunan asli. Jelajahi kota, cari balapan, modifikasi drone di garasi, dan main bareng teman tanpa login.
 
 ## Menjalankan
 
@@ -15,8 +15,8 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
 
 ## Isi game
 
-- **Jelajah kota:** terbang bebas di antara gedung, kampung, dan lalu lintas.
-- **5 balapan:** Sirkuit Gang Senggol, Lingkar Bisnis, Kampung Kali, Keliling Kota, dan Duel Raja Gelasan.
+- **Jelajah kota:** ±2 × 3,5 km dan 7.624 bangunan sesuai peta. Ada Monas, Bundaran HI, Istiqlal, Katedral, Istana Merdeka, Thamrin, gang Kebon Kacang, Menteng, dan KRL layang.
+- **5 balapan di jalan asli:** Sirkuit Kebon Kacang, Lingkar Thamrin, Menteng Malam, Keliling Monas, dan Duel Raja Gelasan.
 - **5 drone:** Capung, Walet, Kumbang, Elang, Garuda.
 - **Garasi:** motor, baterai, dan baling-baling memengaruhi performa. Neon dan motif untuk gaya.
 - **Baterai:** isi di SPKLU. Kalau habis di jalan, drone diderek dan uang berkurang.
@@ -36,7 +36,7 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
 | Main bareng | G | |
 | Lihat belakang | C | Y |
 | Ganti sudut kamera | V | LB |
-| Peta | N | Select |
+| Peta (geser dengan seret, perbesar dengan roda mouse atau dua jari) | N | Select |
 | Jeda | P | Start |
 
 Di HP, tombol muncul di layar.
@@ -108,6 +108,12 @@ Baris `Host` wajib ada. Tanpa itu, server menolak sambungan online.
 | `MAX_TOTAL` | 200 | Pemain di seluruh server |
 
 Buka `/status` untuk melihat jumlah pemain dan ruang.
+
+## Data peta
+
+Peta memakai data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) dengan lisensi ODbL. Tulisan sumber di layar awal dan di peta wajib dipertahankan. Datanya ada di `public/kota.js` dan dibuat oleh `tools/kota.mjs`. Game tidak menghubungi OpenStreetMap saat dimainkan.
+
+Tinggi sebagian besar bangunan adalah perkiraan, karena hanya sekitar 550 bangunan yang tingginya tercatat di peta.
 
 ## Mengembangkan
 

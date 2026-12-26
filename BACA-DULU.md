@@ -37,5 +37,6 @@ Hosting lain juga bisa, asalkan menjalankan Node.js terus-menerus dan mendukung 
 
 ## Yang perlu diketahui
 
+- Peta memakai data © OpenStreetMap contributors (ODbL). Jangan hapus tulisan sumbernya di layar awal dan di peta.
 - Uang, drone, dan nama tersimpan di browser masing-masing, bukan di server. Ganti browser berarti mulai dari awal.
 - Server hanya meneruskan posisi pemain dan tidak menyimpan data. Waktu balapan dihitung di browser pemain, jadi belum tahan kecurangan.

@@ -66,8 +66,8 @@ def main():
               window.run = (sec, dt = 1/60) => { for (let i = 0; i < sec / dt; i++) { G.RC.gap = 0; G.readPad(dt); G.sim(dt) } };
               window.wait = ms => new Promise(r => setTimeout(r, ms));
               window.stick = async o => { Object.assign(fake.ax, { 13: 0, 16: 0, 19: 0, 22: 0, 25: 0 }, o); await wait(90) };
-              window.press = async b => { fake.btn = b; await wait(130); G.readPad(1/60) };
-              window.city = () => { G.toCity(-460, -100, 0); G.me.y = 20 } }''')
+              window.press = async b => { fake.btn = b; const R = G.RC, sama = () => !!R.raw.rec === !!(b & 0x60) && !!R.raw.pv === !!(b & 4) && !!R.raw.fn === !!(b & 2) && !!R.raw.rth === !!(b & 0x80); for (let i = 0; i < 100 && !sama(); i++) await wait(10); await wait(30); R.gap = 0; G.readPad(1/60) };
+              window.city = () => { G.toCity(100, -640, 0); G.me.y = 20 } }''')
 
             check('paket sama dengan contoh yang dikenal', js('''() => { droneLiar.RC.seq = 0x34eb;
               return [...droneLiar.duml(1)].map(v => v.toString(16).padStart(2, '0')).join(' ') }''') == '55 0d 04 33 0a 06 eb 34 40 06 01 74 24')
@@ -83,7 +83,7 @@ def main():
             pg.click('#kx')
 
             # kota: tiap stik satu gerakan
-            r = js('''async o => { city(); await stick({16: 1}); run(1.5); const m = droneLiar.me, a = {v: m.v, dz: m.Z + 100};
+            r = js('''async o => { city(); await stick({16: 1}); run(1.5); const m = droneLiar.me, a = {v: m.v, dz: m.Z + 640};
               await stick({}); run(2.5); a.stop = m.v; await stick({16: -1}); run(1.5); a.back = m.v; return a }''')
             check('stik kanan ke depan: maju', r['v'] > 15 and r['dz'] < -5, r)
             check('stik dilepas: berhenti', abs(r['stop']) < 1.5)
