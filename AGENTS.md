@@ -24,6 +24,7 @@ playwright install chromium
 python tests/solo.py         # peta, tabrakan, lalu lintas, gambar, 15 balapan, 5 tempat rintangan. Satu bagian: python tests/solo.py balapan
 python tests/remote.py        # remote DJI dengan port serial tiruan
 python tests/bentuk.py       # model 3D drone dan kendaraan
+python tests/peta.py         # peta, teleport, autopilot, cheat
 python tests/online.py       # 3 browser: balapan, keluar, macet, server mati, ruang pribadi
 ```
 
@@ -64,6 +65,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Main bareng | `NT`, `wsRoom()`, `connect()`, `netTick()`, `remStep()`, `raceGone()` |
 | Balapan | `start()`, `step()`, `contact()`, `finish()` |
 | Gambar | Kamera, kemudi mouse, `pose()` |
+| Autopilot | `AP`, `rute()` (A* di graf jalan), `kemudiAP()`. Hanya mengisi kemudi di `roam()` |
 | Jelajah kota | `roam()`, baterai, tembok, peta |
 | Garasi, Controller | Toko, panel, tombol, gamepad |
 | Remote DJI | `RC`, `rcOpen()`, `rcFeed()` (paket DUML), `rcPad()` (menyamar menjadi gamepad untuk `readPad()`) |
@@ -125,6 +127,8 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - Tempat rintangan punya dua cara main: lawan 3 drone, dan lawan waktu (`lw`) dengan medali. Hadiah medali penuh hanya saat naik tingkat, mengulang dapat seperempatnya.
 - Batas tinggi terbang di kota tergantung jenis drone (`ceil`).
 - Suku cadang dan jenis drone memengaruhi kecepatan, tarikan, kelincahan, turbo, dan baterai.
+- Teleport: Rp10 rb + Rp2 rb per 100 m (`tarif()`). Autopilot gratis, tetapi baterai berkurang.
+- Cheat (`CHEAT`) hanya diterima saat Jeda. `NITRO` tidak berlaku di balapan bareng dan waktunya tidak masuk rekor (`pakaiN`).
 
 ## Online
 

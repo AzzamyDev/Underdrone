@@ -67,6 +67,25 @@ Kalau port tidak muncul di Windows, pasang DJI Assistant 2 untuk drivernya, lalu
 
 Saat balapan, arah drone mengikuti lintasan, jadi stik kiri dan kanan sama-sama menggeser drone.
 
+### Peta
+
+Buka peta, lalu pilih marker di peta atau di daftar:
+
+- **Tandai:** panah penunjuk arah.
+- **Autopilot:** drone terbang sendiri mengikuti jalan. Baterai tetap berkurang. Tekan tombol gerak untuk membatalkan.
+- **Teleport:** Rp10 rb ditambah Rp2 rb per 100 m.
+
+### Cheat
+
+Masukkan saat menu Jeda terbuka.
+
+| Cheat | Keyboard | HP, usap di layar | Controller |
+|---|---|---|---|
+| Uang +Rp100 rb | `UANGKAGET` | kiri, atas, kiri, kanan | D-pad ↑ ↑ ↓ ↓ ← →, lalu X |
+| Turbo tanpa batas, nyala atau mati | `NITRO` | kanan, atas, kanan, kiri | D-pad ← → ← → ↑ ↑, lalu Y |
+
+Turbo tanpa batas tidak berlaku di balapan bareng teman, dan waktunya tidak dicatat sebagai rekor atau medali.
+
 ## Main bareng
 
 - Tiap tab browser yang membuka game menjadi satu pemain.
