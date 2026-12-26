@@ -41,6 +41,26 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
 
 Di HP, tombol muncul di layar.
 
+### Remote DJI (RC-N1, RC-N2, RC-N3)
+
+1. Matikan drone asli, nyalakan remote, lalu colok USB-C bagian bawah remote ke komputer.
+2. Buka game di Chrome atau Edge lewat `http://localhost:3000` atau alamat https. Alamat WiFi `http://192.168...` tidak bisa karena browser menolaknya.
+3. Pilih Kontrol > Remote DJI > Sambungkan remote, lalu pilih "DJI USB VCOM For Protocol".
+
+Kalau port tidak muncul di Windows, pasang DJI Assistant 2 untuk drivernya, lalu tutup program itu sebelum bermain.
+
+| Remote | Fungsi |
+|---|---|
+| Stik kiri | Naik, turun, putar arah |
+| Stik kanan | Maju, mundur, geser kiri kanan |
+| Rekam | Tahan: turbo. Di menu: pilih |
+| Foto/video | Masuk garasi, mulai balapan. Tahan: balapan bareng |
+| Fn | Ganti sudut kamera. Tahan: peta |
+| RTH | Jeda. Di menu: kembali |
+| Roda kiri | Kamera atas, bawah |
+
+Saat balapan, arah drone mengikuti lintasan, jadi stik kiri dan kanan sama-sama menggeser drone.
+
 ## Main bareng
 
 - Tiap tab browser yang membuka game menjadi satu pemain.

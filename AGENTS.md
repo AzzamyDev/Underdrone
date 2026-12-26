@@ -19,6 +19,7 @@ node --check server.js
 pip install playwright       # sekali saja, untuk uji
 playwright install chromium
 python tests/solo.py         # kota, lalu lintas, dan 5 balapan sampai finis
+python tests/remote.py        # remote DJI dengan port serial tiruan
 python tests/online.py       # 3 browser: balapan, keluar, macet, server mati, ruang pribadi
 ```
 
@@ -52,6 +53,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Gambar | Kamera, kemudi mouse, `pose()` |
 | Jelajah kota | `roam()`, baterai, tembok, peta |
 | Garasi, Controller | Toko, panel, tombol, gamepad |
+| Remote DJI | `RC`, `rcOpen()`, `rcFeed()` (paket DUML), `rcPad()` (menyamar menjadi gamepad untuk `readPad()`) |
 
 Mode game (`mode`): `menu`, `roam` (kota), `count` (hitung mundur), `race`, `end`.
 
@@ -63,6 +65,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - **Tidak ada maju otomatis.** W maju, S mundur, A dan D geser kiri kanan, Q dan E turun naik.
 - **Mouse:** tahan klik kiri untuk navigasi, tahan klik kanan untuk memutar kamera.
 - **Kamera controller** tidak boleh terlalu cepat.
+- **Remote DJI** memakai Mode 2: stik kiri naik turun dan putar, stik kanan maju mundur dan geser. Stik di tengah berarti drone berhenti.
 - **Tata letak tombol HP sudah disetujui.** Jangan diubah tanpa diminta.
 - **Drone kecil** (`DS=.23`), sudah dua kali diminta mengecil.
 - **Gerakan tidak terlalu cepat**, dan geseran kiri kanan saat balapan harus halus.
@@ -117,7 +120,7 @@ droneLiar.draw(1/60)             // gambar satu bingkai
 
 Sudah lolos uji otomatis: semua balapan, lalu lintas, dan online dengan tiga browser di satu komputer.
 
-Belum pernah diuji: HP sungguhan, controller sungguhan, dan main lewat internet.
+Belum pernah diuji: HP sungguhan, controller sungguhan, remote DJI sungguhan, dan main lewat internet.
 
 Keterbatasan yang diketahui:
 - Waktu balapan dihitung di browser pemain, jadi belum tahan kecurangan.
