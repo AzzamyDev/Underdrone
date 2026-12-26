@@ -93,7 +93,8 @@ Lintasan bertingkat dan rintangan:
 Aturan model 3D:
 - Bodi, motor, baling-baling, dan baterai adalah model terpisah karena suku cadang bisa diganti. Letaknya di `RANGKA` harus cocok dengan bodi di `tools/drone.py`.
 - Bentuk dan warna diatur di skrip Blender, bahan dan kilapnya di `mkDrone()`. Geometri dipakai bersama semua drone, jadi `drop()` hanya membuang bahan.
-- Kendaraan harus muat di `hl`, `hw`, `hh` pada `VT` karena itu kotak tabrakannya. Yang jauh memakai bentuk ringan `vGeo()`.
+- Kendaraan harus muat di `hl`, `hw`, `hh` pada `VT` karena itu kotak tabrakannya. Yang jauh dibuat dari fungsi yang sama dengan `KASAR`, `vGeo()` hanya dipakai selama unduhan. Pergantiannya memakai pola titik (`PUDAR`).
+- Titik roda ditandai `M.putaran()`, lalu diputar shader memakai atribut `jln` (jarak tempuh).
 - Semua `InstancedMesh` yang berbagi satu bahan harus sama-sama punya warna per salinan (`setColorAt`). Kalau tidak, three.js 0.147 membuang warna semuanya.
 - Pratinjau tanpa membuka game: `blender -b -P tools/drone.py -- gambar <folder> layangan`.
 

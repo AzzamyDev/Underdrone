@@ -9,13 +9,18 @@ AKAR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # diisi skrip pemakai. WARNA: bahan -> (warna, kasar, logam). CAT: nama lain untuk warna bagian.
 # Bagian boleh memakai warna langsung: '#rrggbb' = bahan logam, '~#rrggbb' = kilap, '!#rrggbb' = nyala, '_#rrggbb' = polos (kain)
 WARNA, CAT = {}, {}
+KASAR = [0]   # 1 = bentuk jauh: irisan lebih sedikit dan bagian kecil dibuang, garis besarnya tetap sama
 TUMPUL = [0]  # balok yang lebih tipis dari ini tidak ditumpulkan tepinya, untuk menghemat segitiga
 lin = lambda c: [((int(c[i:i + 2], 16) / 255 + .055) / 1.055) ** 2.4 if int(c[i:i + 2], 16) > 10 else int(c[i:i + 2], 16) / 3294.6 for i in (1, 3, 5)]
 pi = math.pi
 
 # ---------- bentuk dasar: tiap bagian = (titik, sisi, bahan, uv per titik atau None) ----------
 class Model:
-    def __init__(s): s.P = []
+    def __init__(s): s.P, s.roda = [], []
+    def putaran(s, dari, z, q):
+        """tandai bagian sejak nomor `dari` sebagai roda berporos di (y = q, z). Tandanya dititipkan di uv"""
+        if (z, q) not in s.roda: s.roda.append((z, q))
+        k = 2 + s.roda.index((z, q)); s.P[dari:] = [(v, f, m, [(k, 0)] * len(v)) for v, f, m, _ in s.P[dari:]]
     def tambah(s, v, f, m, uv=None): s.P.append(([tuple(map(float, p)) for p in v], [tuple(q) for q in f], m, uv)); return s.P[-1]
     def cermin(s, dari=0):
         """salin bagian sejak nomor `dari` ke sisi kiri"""
@@ -60,7 +65,7 @@ def badan(M, B, m='bodi', nz=26, na=28):
 
 def tempel(M, B, z0, z1, a0, a1, m, tebal=.012, nz=10, na=8, dalam=.02):
     """lembaran yang mengikuti kulit badan: kaca, lampu, garis panel. a0/a1 derajat (90 = puncak), boleh fungsi t 0..1"""
-    A0, A1 = (a0 if callable(a0) else (lambda t: a0)), (a1 if callable(a1) else (lambda t: a1)); v, f = [], []; W = na + 3; ts = sorted({*np.linspace(0, 1, nz + 1), *((z - z0) / (z1 - z0) for z in getattr(B, 'zs', B.S[:, 0]) if z0 + .01 < z < z1 - .01)}); ts = [q for i, q in enumerate(ts) if i in (0, len(ts) - 1) or min(q - ts[i - 1], ts[-1] - q) * (z1 - z0) > .006]; nz = len(ts) - 1
+    nz, na = (max(1, nz // 3), max(2, na // 2)) if KASAR[0] else (nz, na); A0, A1 = (a0 if callable(a0) else (lambda t: a0)), (a1 if callable(a1) else (lambda t: a1)); v, f = [], []; W = na + 3; ts = sorted({*np.linspace(0, 1, nz + 1), *((z - z0) / (z1 - z0) for z in getattr(B, 'zs', B.S[:, 0]) if z0 + .01 < z < z1 - .01)}); ts = [q for i, q in enumerate(ts) if i in (0, len(ts) - 1) or min(q - ts[i - 1], ts[-1] - q) * (z1 - z0) > .006]; nz = len(ts) - 1
     for i in range(nz + 3):
         t = ts[min(max(i - 1, 0), nz)]; z = z0 + (z1 - z0) * t; tepi = i in (0, nz + 2)
         for k in range(W): u = min(max((k - 1) / na, 0), 1); a = math.radians(A0(t) + (A1(t) - A0(t)) * u); d = -dalam if tepi or k in (0, W - 1) else tebal; v.append(B.titik(z, a) + B.normal(z, a) * d)
@@ -81,6 +86,7 @@ def sabuk(M, B, z, lebar=.012, a0=-60, a1=240, m='karbon', n=30): return tempel(
 
 def putar(M, prof, m, pos=(0, 0, 0), rot=(0, 0, 0), n=32, tutup=False):
     """benda bubut dari [jari-jari, y]; tutup = profil melingkar penuh (cincin)"""
+    if KASAR[0]: n = max(6, n // 2)
     R = Matrix.Rotation(rot[0], 3, 'X') @ Matrix.Rotation(rot[1], 3, 'Y') @ Matrix.Rotation(rot[2], 3, 'Z'); v, f = [], []; k = len(prof)
     for r, y in prof:
         for j in range(n): a = 2 * pi * j / n; v.append(R @ Vector((r * math.cos(a), y, r * math.sin(a))) + Vector(pos))
@@ -90,19 +96,20 @@ def putar(M, prof, m, pos=(0, 0, 0), rot=(0, 0, 0), n=32, tutup=False):
     return M.tambah(v, f, m)
 
 def bola(M, c, r, m, n=16, k=9, s=(1, 1, 1)):
+    if KASAR[0]: k = max(5, k // 2)
     p = [(max(r * math.cos(a), .001), r * math.sin(a)) for a in np.linspace(-pi / 2, pi / 2, k)]; v, f, *_ = putar(M, p, m, (0, 0, 0), (0, 0, 0), n); i = len(M.P) - 1; M.P[i] = ([(a * s[0] + c[0], b * s[1] + c[1], d * s[2] + c[2]) for a, b, d in v], f, m, None)
 
 def balok(M, c, s, m, r=.015, rot=(0, 0, 0), seg=1, lancip=None):
     """balok bertepi tumpul; lancip = (skala x, skala z) sisi atas"""
     b = bmesh.new(); bmesh.ops.create_cube(b, size=1)
     for v in b.verts: v.co = Vector((v.co.x * s[0], v.co.y * s[1], v.co.z * s[2])) * 1.0; v.co = Vector((v.co.x * lancip[0], v.co.y, v.co.z * lancip[1])) if lancip and v.co.y > 0 else v.co
-    if r and min(s) >= TUMPUL[0]: bmesh.ops.bevel(b, geom=b.edges[:], offset=min(r, min(s) * .45), segments=seg, profile=.5, affect='EDGES')
+    if r and min(s) >= TUMPUL[0] and not KASAR[0]: bmesh.ops.bevel(b, geom=b.edges[:], offset=min(r, min(s) * .45), segments=seg, profile=.5, affect='EDGES')
     R = Matrix.Rotation(rot[0], 3, 'X') @ Matrix.Rotation(rot[1], 3, 'Y') @ Matrix.Rotation(rot[2], 3, 'Z'); b.verts.index_update()
     v = [R @ p.co + Vector(c) for p in b.verts]; f = [[p.index for p in q.verts] for q in b.faces]; b.free(); return M.tambah(v, f, m, uvDatar(v) if m == 'bodi' else None)
 
 def selang(M, jalur, ukuran, m, n=10, siku=3.2, halus=0):
     """batang mengikuti jalur; ukuran [(setengah lebar, setengah tebal)] per titik"""
-    J, U = np.array(jalur, float), np.array(ukuran, float)
+    J, U = np.array(jalur, float), np.array(ukuran, float); n = max(4, n // 2) if KASAR[0] else n
     if halus: t = np.linspace(0, len(J) - 1, halus); k = np.arange(len(J)); J = np.stack([pchip(k, J[:, i], t) for i in range(3)], 1); U = np.stack([pchip(k, U[:, i], t) for i in range(2)], 1)
     v, f = [], []; K = len(J)
     for i in range(K):
@@ -164,17 +171,19 @@ def celah(me, warna, sinar=40, jauh=.55):
 
 def mesh(nama, M):
     v, f, bh, uv, nm, wr = [], [], [], [], [], []
-    for pv, pf, m, pu in M.P:
+    besar = lambda P: np.linalg.norm(np.ptp(np.array(P[0]), 0)) > (.12 if P[2][0] == "!" else .45)
+    for pv, pf, m, pu in [p for p in M.P if not KASAR[0] or besar(p)]:
         o = len(v); c = CAT.get(m, m); wr += [lin(c[-7:]) if '#' in c else (1, 1, 1)] * len(pv); m = {'#': 'logam', '!': 'nyala', '~': 'kilap', '_': 'polos'}.get(c[0], m); v += [G2B(p) for p in pv]; uv += pu or [(.5, .5)] * len(pv); nm.append(m) if m not in nm else None; f += [[a + o for a in q] for q in pf]; bh += [nm.index(m)] * len(pf)
     me = bpy.data.meshes.new(nama); me.from_pydata(v, [], f); me.materials.clear(); [me.materials.append(bahan(n)) for n in nm]; me.polygons.foreach_set('material_index', bh)
     b = bmesh.new(); b.from_mesh(me); U = b.loops.layers.uv.new('UV'); bmesh.ops.recalc_face_normals(b, faces=[q for q in b.faces])
     for q in b.faces:
         for l in q.loops: a, c = uv[l.vert.index]; l[U].uv = (a, 1 - c)
     bmesh.ops.triangulate(b, faces=b.faces[:]); b.to_mesh(me); b.free()
-    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(38)); celah(me, wr); o = bpy.data.objects.new(nama, me); bpy.context.collection.objects.link(o); return o
+    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(38)); celah(me, wr); o = bpy.data.objects.new(nama, me); o['roda'] = json.dumps(M.roda); bpy.context.collection.objects.link(o); return o
 
 def tulis(O, berkas, satu=None):
     """satu = {bahan: kode}: semua bahan digabung menjadi satu, kodenya masuk ke alpha warna titik dan warnanya ditulis sRGB.
+    Angka keempat posisi = nomor roda (0 = bukan roda), porosnya [z, jari-jari] di extras.roda.
     GLB ringkas (KHR_mesh_quantization): posisi 16 bit, arah dan warna 8 bit, uv hanya untuk BERGAMBAR.
     Nilainya dibulatkan lebih kasar dari itu supaya hasil gzip kecil"""
     J = {'asset': {'version': '2.0', 'generator': 'Underdrone tools/bentuk.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'scene': 0, 'scenes': [{'nodes': list(range(len(O)))}], 'nodes': [], 'meshes': [], 'materials': [], 'accessors': [], 'bufferViews': []}; data = bytearray(); bh = []
@@ -189,12 +198,12 @@ def tulis(O, berkas, satu=None):
         for i, b in enumerate(me.materials):
             q = np.where(mt == i)[0]
             if not len(q): continue
-            r = np.zeros(len(q), [('p', '<i2', 4), ('n', 'i1', 4), ('c', 'u1', 4), ('u', '<f4', 2)]); r['p'][:, :3] = np.round(co[q] / k * 8191) * 4; r['n'][:, :3] = np.round(nr[q] * 31) * 4; r['c'] = np.round(np.clip(wr[q], 0, 1) * 63) / 63 * 255 if satu else np.where(wr[q] > .996, 255, np.round(np.sqrt(np.clip(wr[q], 0, 1)) * 36) ** 2 / 36 ** 2 * 255); r['c'][:, 3] = np.round(wr[q, 3] * 255); r['u'] = np.stack([uv[q, 0], 1 - uv[q, 1]], 1) if b.name in BERGAMBAR else 0
+            r = np.zeros(len(q), [('p', '<i2', 4), ('n', 'i1', 4), ('c', 'u1', 4), ('u', '<f4', 2)]); r['p'][:, :3] = np.round(co[q] / k * 8191) * 4; r['p'][:, 3] = np.where(uv[q, 0] > 1.5, np.round(uv[q, 0] - 1), 0) if satu else 0; r['n'][:, :3] = np.round(nr[q] * 31) * 4; r['c'] = np.round(np.clip(wr[q], 0, 1) * 63) / 63 * 255 if satu else np.where(wr[q] > .996, 255, np.round(np.sqrt(np.clip(wr[q], 0, 1)) * 36) ** 2 / 36 ** 2 * 255); r['c'][:, 3] = np.round(wr[q, 3] * 255); r['u'] = np.stack([uv[q, 0], 1 - uv[q, 1]], 1) if b.name in BERGAMBAR else 0
             r, ix = np.unique(r, return_inverse=True); ix = ix.reshape(-1); _, d = np.unique(ix, return_index=True); u = np.argsort(d); b2 = np.empty(len(u), int); b2[u] = np.arange(len(u)); r = r[u]; ix = b2[ix]  # titik diurutkan menurut pemakaian: indeksnya jadi berurutan dan gzip jauh lebih kecil
             p = r['p'][:, :3]; A = {'POSITION': isi(r['p'].copy(), 5122, 'VEC3', 34962, 8, normalized=True, min=p.min(0).tolist(), max=p.max(0).tolist()), 'NORMAL': isi(r['n'].copy(), 5120, 'VEC3', 34962, 4, normalized=True), 'COLOR_0': isi(r['c'].copy(), 5121, 'VEC4', 34962, 4, normalized=True)}
             if b.name in BERGAMBAR: A['TEXCOORD_0'] = isi(r['u'].copy(), 5126, 'VEC2', 34962)
             prim.append({'attributes': A, 'indices': isi(ix.reshape(-1).astype('<u2'), 5123, 'SCALAR', 34963), 'material': 0 if satu else bh.index(b.name)})
-        J['nodes'].append({'name': o.name, 'mesh': len(J['meshes']), 'scale': [k] * 3}); J['meshes'].append({'name': o.name, 'primitives': prim})
+        J['nodes'].append({'name': o.name, 'mesh': len(J['meshes']), 'scale': [k] * 3, **({'extras': {'roda': json.loads(o['roda'])}} if json.loads(o['roda']) else {})}); J['meshes'].append({'name': o.name, 'primitives': prim})
     while len(data) % 4: data.append(0)
     J['buffers'] = [{'byteLength': len(data)}]; t = json.dumps(J, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4); open(berkas, 'wb').write(struct.pack('<4sIIII', b'glTF', 2, 28 + len(t) + len(data), len(t), 0x4E4F534A) + t + struct.pack('<II', len(data), 0x004E4942) + data)
 
@@ -219,6 +228,6 @@ def utama(MODEL, nama, satu=None):
     arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []; bpy.ops.wm.read_factory_settings(use_empty=True); O = []; keluar = os.path.join(AKAR, 'public', '3d', nama)
     for n, buat in MODEL.items():
         if arg[2:] and n not in arg[2:]: continue
-        o = mesh(n, buat()); o.data.calc_loop_triangles(); O.append(o); print(f'  {n}: {len(o.data.loop_triangles)} segitiga, {[round(x, 2) for x in o.dimensions]}')
+        KASAR[0] = int(n.endswith('_jauh')); o = mesh(n, buat()); o.data.calc_loop_triangles(); O.append(o); print(f'  {n}: {len(o.data.loop_triangles)} segitiga, {[round(x, 2) for x in o.dimensions]}')
     if arg[:1] == ['gambar']: return gambar(O, arg[1])
     os.makedirs(os.path.dirname(keluar), exist_ok=True); tulis(O, keluar, satu); print(f'{keluar} {os.path.getsize(keluar) / 1024:.0f} KB')

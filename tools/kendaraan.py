@@ -5,7 +5,8 @@
 
 Alat pemodelannya ada di tools/bentuk.py. Depan kendaraan di -z, roda menyentuh y = 0.
 Panjang, lebar, dan tingginya harus muat di hl, hw, hh pada daftar VT di public/index.html karena itu kotak tabrakannya.
-Kendaraan jauh memakai bentuk ringan dari vGeo() di index.html, jadi garis besarnya sebaiknya mirip.
+Tiap jenis dibuat dua kali dari fungsi yang sama: rinci untuk yang dekat dan <nama>_jauh (KASAR) untuk yang jauh, jadi
+pergantiannya di game tidak mengubah garis besar maupun warnanya.
 
 Semua bagian digabung menjadi satu bahan supaya satu jenis kendaraan cukup satu kali gambar. Jenisnya disimpan di alpha
 warna titik (KODE): cat ikut warna tiap kendaraan, mati = warna tetap, kilap = kaca dan krom, nyala = lampu. """
@@ -31,8 +32,9 @@ class Karoseri(Badan):
 
 def kulit(M, B, m='cat', na=24, nz=12, bawah=HITAM):
     """kulit badan; sisi bawahnya hitam"""
+    if KASAR[0]: na, nz = na // 2, 2
     zs = [*B.S[:, 0], *np.linspace(B.z0, B.z1, nz)]
-    for r in getattr(B, 'roda', ()): zs = [z for z in zs if abs(z - r) > B.ra + .03]; zs += [r + B.ra * math.cos(k * pi / 6) for k in range(7)] + [r - B.ra - .002, r + B.ra + .002]
+    for r in getattr(B, 'roda', ()): zs = [z for z in zs if abs(z - r) > B.ra + .03]; zs += [r + B.ra * math.cos(k * pi / 6) for k in range(7)][::3 if KASAR[0] else 1] + [r - B.ra - .002, r + B.ra + .002]
     zs = sorted(zs); zs = [z for i, z in enumerate(zs) if i == 0 or z - zs[i - 1] > .0015]; B.zs = zs; v = []; A = [pi / 2 + 2 * pi * k / na for k in range(na)]
     for z in zs: v += [B.titik(z, a) for a in A]
     at, bw = [], []
@@ -43,11 +45,11 @@ def kulit(M, B, m='cat', na=24, nz=12, bawah=HITAM):
         if f: q = sorted({i for t in f for i in t}); u = {i: j for j, i in enumerate(q)}; M.tambah([v[i] for i in q], [[u[i] for i in t] for t in f], c)
 
 def roda(M, x, z, q=.32, t=.1, sisi=1, velg='~#a9b1b5', jari=5, n=14):
-    rot = (0, 0, -pi / 2 * sisi); putar(M, [(q * .9, -t), (q, -t * .6), (q, t * .55), (q * .93, t), (q * .67, t * .98)], HITAM, (x, q, z), rot, n)
+    rot, awal = (0, 0, -pi / 2 * sisi), len(M.P); putar(M, [(q * .9, -t), (q, -t * .6), (q, t * .55), (q * .93, t), (q * .67, t * .98)], HITAM, (x, q, z), rot, n)
     M.P[-1] = (M.P[-1][0], M.P[-1][1][:-2] + [M.P[-1][1][-2]], *M.P[-1][2:]); putar(M, [(q * .67, t * 1.0), (q * .6, t * 1.02), (q * .56, t * .35)], velg, (x, q, z), rot, n); M.P[-1] = (M.P[-1][0], M.P[-1][1][:-2], *M.P[-1][2:])
     putar(M, [(q * .57, t * .37), (.01, t * .37)], '#121416', (x, q, z), rot, 12); M.P[-1] = (M.P[-1][0], M.P[-1][1][:-2], *M.P[-1][2:])
     for k in range(jari): a = 2 * pi * k / jari + .3; balok(M, (x + sisi * t * .72, q + math.sin(a) * q * .32, z + math.cos(a) * q * .32), (t * .3, q * .15, q * .56), velg, .008, (-a, 0, 0))
-    putar(M, [(q * .15, t * .6), (q * .13, t * .95), (.01, t)], velg, (x, q, z), rot, 7)
+    putar(M, [(q * .15, t * .6), (q * .13, t * .95), (.01, t)], velg, (x, q, z), rot, 7); M.putaran(awal, z, q)
 
 def empat(M, x, zs, q, t=.1, **k):
     for z in zs:
@@ -181,7 +183,7 @@ def orang(M, z, jaket, helm, duduk=.82, motor=True, tunduk=0, tas=None):
         kk = (z - .34, Y - .1) if motor else (z - .36, Y - .02); ft = (z - .24 + T * .6, .3) if motor else (z - .4, .4); selang(M, [(s * .1, Y + .02, z + .06), (s * .17, Y - .02, z - .14), (s * .19, kk[1], kk[0]), (s * .185, (kk[1] + ft[1]) / 2, kk[0] + .06), (s * .175, ft[1] + .06, ft[0])], [(.085, .08), (.078, .072), (.064, .06), (.055, .05), (.044, .042)], '#2b3444', 8, 2.2); balok(M, (s * .178, ft[1], ft[0] - .05), (.085, .07, .24), HITAM, .025)
     if tas: balok(M, (0, Y + .36, z + .24), (.32, .42, .16), tas, .05, seg=2)
 
-def roda2(M, z, q, t): putar(M, [(q * .74, -t * .7), (q * .9, -t), (q, -t * .4), (q, t * .4), (q * .9, t), (q * .74, t * .7)], HITAM, (0, q, z), (0, 0, -pi / 2), 16, True); putar(M, [(q * .7, -t * .5), (q * .76, -t * .5), (q * .76, t * .5), (q * .7, t * .5)], KROM, (0, q, z), (0, 0, -pi / 2), 16, True); [balok(M, (0, q + math.sin(a) * q * .36, z + math.cos(a) * q * .36), (.03, .026, q * .72), '~#6d7579', .006, (-a, 0, 0)) for a in np.arange(5) * 2 * pi / 5]; putar(M, [(q * .2, -t), (q * .2, t)], BESI, (0, q, z), (0, 0, -pi / 2), 10)
+def roda2(M, z, q, t): awal = len(M.P); putar(M, [(q * .74, -t * .7), (q * .9, -t), (q, -t * .4), (q, t * .4), (q * .9, t), (q * .74, t * .7)], HITAM, (0, q, z), (0, 0, -pi / 2), 16, True); putar(M, [(q * .7, -t * .5), (q * .76, -t * .5), (q * .76, t * .5), (q * .7, t * .5)], KROM, (0, q, z), (0, 0, -pi / 2), 16, True); [balok(M, (0, q + math.sin(a) * q * .36, z + math.cos(a) * q * .36), (.03, .026, q * .72), '~#6d7579', .006, (-a, 0, 0)) for a in np.arange(5) * 2 * pi / 5]; putar(M, [(q * .2, -t), (q * .2, t)], BESI, (0, q, z), (0, 0, -pi / 2), 10); M.putaran(awal, z, q)
 
 def stang(M, y, z, w=.31, spionY=.2, sport=False):
     selang(M, [(-w, y, z + .06), (-w * .5, y + .01, z), (w * .5, y + .01, z), (w, y, z + .06)], [(.014, .014)] * 4, BESI, 6); [selang(M, [(s * w * .74, y, z + .035), (s * w * 1.04, y, z + .07)], [(.021, .021)] * 2, HITAM, 7, 2) for s in (-1, 1)]
@@ -229,4 +231,4 @@ def krl():
     balok(M, (0, .34, 0), (2.2, .4, 7.0), BESI, .05); return M
 
 MODEL = {'mpv': mpv, 'sedan': sedan, 'taksi': lambda: sedan(True), 'suv': suv, 'hatch': hatch, 'angkot': angkot, 'bus': bus, 'truk': truk, 'bajaj': bajaj, 'ojol': matic, 'bebek': bebek, 'sport': sport, 'krl': krl}
-if __name__ == '__main__': utama(MODEL, 'kendaraan.glb', KODE)
+if __name__ == '__main__': utama({**MODEL, **{n + '_jauh': f for n, f in MODEL.items() if n != 'krl'}}, 'kendaraan.glb', KODE)
