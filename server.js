@@ -59,7 +59,7 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(buf); } catch { return; }
     if (!m || typeof m !== 'object') return;
     if (m.k === 'hi' && !c.peer) {
-      if (!/^[a-z0-9]{16,40}$/.test(m.sid) || !/^[a-z0-9-]{1,24}$/.test(m.room)) return ws.close(1008, 'data salah');
+      if (typeof m.sid !== 'string' || typeof m.room !== 'string' || !/^[a-z0-9]{16,40}$/.test(m.sid) || !/^[a-z0-9-]{1,24}$/.test(m.room)) return ws.close(1008, 'data salah');
       /* sesi rahasia milik browser tidak pernah dikirim ke pemain lain */
       const peer = crypto.createHash('sha256').update(m.sid).digest('hex').slice(0, 16);
       let room = rooms.get(m.room); const old = room && room.get(peer);
