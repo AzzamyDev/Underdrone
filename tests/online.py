@@ -39,10 +39,14 @@ def balapan():
         for pg in (A, B): pg.wait_for_function("droneLiar.mode === 'end'", timeout=60000)
         A.wait_for_timeout(600); t = A.evaluate("document.querySelector('#od').innerText")
         cek('hasil memuat kedua pemain', 'Ani (Anda)' in t and 'Budi' in t and 'masih' not in t, ' '.join(t.split())[-90:])
-        # balapan kedua: satu pemain keluar
+        # balapan kedua di Gedung Mangkrak: kaca ikut pecah untuk semua, lalu satu pemain keluar
+        ev = A.evaluate('(() => { const e = droneLiar.EV[5]; return [e.x, e.z] })()')
         for pg in (A, B): pg.evaluate('window.cepat = 1'); ke(pg, *ev)
         A.wait_for_timeout(400); A.keyboard.press('g'); B.wait_for_function("[...droneLiar.NT.P.values()].some(p => p.rc && p.rc.h && p.rc.s === 'w')", timeout=5000); B.keyboard.press('g')
         A.wait_for_function("!document.querySelector('#lg').hidden", timeout=5000); A.evaluate("document.querySelector('#lg').click()"); A.wait_for_function("droneLiar.mode === 'race'", timeout=9000)
+        cek('kedua pemain di gedung yang sama', B.evaluate("droneLiar.mode !== 'roam' && droneLiar.OB === droneLiar.TR[4].OB") and A.evaluate('droneLiar.OB === droneLiar.TR[4].OB'))
+        B.evaluate('droneLiar.me.auto = true; window.cepat = 3'); A.wait_for_function('droneLiar.PECAH.some(p => p.hancur)', timeout=20000)
+        cek('kaca yang ditembus teman ikut pecah', A.evaluate('droneLiar.me.p') < 60, A.evaluate("droneLiar.PECAH.filter(p => p.hancur).map(p => p.n)"))
         B.close(); A.wait_for_function("droneLiar.racers().length === 1", timeout=5000)
         cek('pemain keluar langsung hilang dari balapan', 'keluar' in A.evaluate("document.querySelector('#pop').textContent"), A.evaluate("document.querySelector('#pop').textContent"))
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
