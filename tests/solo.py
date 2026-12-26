@@ -25,6 +25,8 @@ def peta():
         cek('baterai standar cukup melintasi kota', r['tempuh'] > 3500 and r['jauh'] < 900, f"{r['tempuh']:.0f} m sekali isi, SPKLU terjauh {r['jauh']:.0f} m")
         r = js('''() => { const G = droneLiar; G.toCity(-262, 430, 0); G.hud(); G.hud(); G.hud(); const area = document.querySelector('#area').textContent; G.openMap(); return {area, tombol: document.querySelectorAll('#pl button').length, osm: document.querySelector('#osm').textContent} }''')
         cek('nama jalan dan peta', 'Thamrin' in r['area'] and r['tombol'] == 33, r['area'])
+        mo = js('''() => { const G = droneLiar, M = window.KOTA.monas, baca = (a, s) => { const q = []; let x = 0, z = 0; for (let i = s; i < a.length; i += 2) { x += a[i]; z += a[i + 1]; q.push([x / 10, z / 10]) } return q }, J = M.jalur.map(a => [a[0] / 10, baca(a, 2)]); let pohon = 0; for (const t of G.TL.values()) for (const p of t.ph) for (const [w, q] of J) for (let i = 1; i < q.length; i++) { const a = q[i - 1], b = q[i], dx = b[0] - a[0], dz = b[1] - a[1], u = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(p[0] - a[0] - dx * u, p[1] - a[1] - dz * u) < w) pohon++ } return {n: [M.jalur.length, M.plaza.length, M.hijau.length, M.kolam.length, M.patung.length], pohon} }''')
+        cek('Monas rinci: jalur, plaza, taman, kolam, patung', mo['n'][0] > 250 and mo['n'][1] >= 5 and mo['n'][2] > 200 and mo['n'][3] >= 4 and mo['n'][4] >= 1, mo['n']); cek('tidak ada pohon di tengah jalur Monas', mo['pohon'] == 0, mo['pohon'])
         cek('sumber peta dicantumkan', 'OpenStreetMap contributors' in r['osm'])
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 

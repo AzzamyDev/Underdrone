@@ -75,6 +75,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 Mode game (`mode`): `menu`, `roam` (kota), `count` (hitung mundur), `race`, `end`.
 
 Aturan gambar kota:
+- Lapangan Monas digambar rinci dari `KOTA.monas` (jalur, plaza, rumput, pagar tanaman, kolam, patung). Jalurnya tidak masuk graf lalu lintas.
 - Isi kota masuk lewat `di(x,z,bahan)` supaya ikut petaknya. Jangan menambah mesh kota langsung ke `S`: ia akan selalu digambar.
 - Benda kota tidak bergerak dan ada di grup `DIAM`, posisinya dihitung sekali saja.
 - Lapisan tanah digambar berurutan (`URUT`) tanpa kedalaman, jadi ketinggiannya semua 0.
