@@ -23,7 +23,7 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
   - **Pabrik Tua:** mesin pres, roda gigi, ban berjalan, dan lubang atap.
   - **Taman Ria Sunyi:** rel roller coaster, bianglala, dan rumah hantu.
   - **Stasiun Hantu:** terowongan bawah tanah dengan kereta yang masih lewat.
-- **5 drone:** Capung, Walet, Kumbang, Elang, Garuda.
+- **6 drone:** Capung, Walet, Kumbang, Elang, Garuda, dan Layangan.
 - **Garasi:** motor, baterai, dan baling-baling memengaruhi performa. Neon dan motif untuk gaya.
 - **Baterai:** isi di SPKLU. Kalau habis di jalan, drone diderek dan uang berkurang.
 

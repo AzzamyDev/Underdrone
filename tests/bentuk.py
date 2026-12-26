@@ -1,0 +1,49 @@
+"""Uji model 3D: 6 drone dengan semua suku cadang, dan kendaraan yang dekat.
+
+    python tests/bentuk.py             semua bagian bersamaan
+    python tests/bentuk.py drone       satu bagian: drone, kendaraan
+"""
+import urllib.request
+from alat import buka, cek, halaman, jalankan
+
+SIAP = 'droneLiar.MD.capung && droneLiar.VT.every(t => t.dk)'
+
+def drone():
+    with buka('--enable-gpu', '--ignore-gpu-blocklist') as (srv, b):
+        for n in ('drone', 'kendaraan'):
+            r = urllib.request.urlopen(f'{srv.url}3d/{n}.glb'); isi = r.read(4)
+            cek(f'server mengirim {n}.glb', r.headers['Content-Type'] == 'model/gltf-binary' and isi == b'glTF')
+        galat = []; pg = halaman(b, srv.url, galat, 480, 320); pg.wait_for_function(SIAP, timeout=20000)
+        r = pg.evaluate('''() => { const G = droneLiar, o = {buruk: [], n: 0, mesh: 0}; G.manual = true; G.setGQ(0);
+          for (let id = 0; id < 6; id++) for (let k = 0; k < 5; k++) { Object.assign(G.sv, {id, im: k, ib: k, ip: k, neon: k, motif: k % 4, od: 63, om: 31, ob: 31, op: 31}); G.showroom('shop'); G.draw(1/60); const g = G.me.d.g; let n = 0, rusak = false;
+            g.traverse(m => { if (!m.isMesh || !m.geometry.index) return; n++; const p = m.geometry.attributes.position.array; if (!m.material || p.some(v => !Number.isFinite(v))) rusak = true }); o.n++; o.mesh = Math.max(o.mesh, n);
+            if (rusak || n < 12 || G.me.d.props.length !== (id === 2 ? 6 : 4) * (k === 3 ? 2 : 1)) o.buruk.push([id, k, n, G.me.d.props.length]) } return o }''')
+        cek('6 drone dengan 5 set suku cadang', r['n'] == 30 and not r['buruk'], r['buruk'][:3] or f"paling banyak {r['mesh']} bagian")
+        r = pg.evaluate('''() => { const G = droneLiar, m = G.R.info.memory, ulang = n => { for (let i = 0; i < n; i++) { G.sv.id = i % 6; G.sv.motif = i % 4; G.showroom('shop'); G.draw(1/60) } return [m.geometries, m.textures] }; const a = ulang(12), b = ulang(48); return [a, b] }''')
+        cek('ganti drone berulang tidak menimbun memori', r[1][0] <= r[0][0] + 2 and r[1][1] <= r[0][1] + 2, r)
+        r = pg.evaluate('''() => { const G = droneLiar; G.sv.id = 5; G.showroom('shop'); const d = G.me.d, q = () => d.g.children.filter(c => c.rotation.x > .05 && c.children.length && !d.props.includes(c)).map(c => c.rotation.x); d.goyang(0, 1); const diam = q(); d.goyang(40, 1); return [diam, q()] }''')
+        cek('rumbai layangan menggantung saat diam dan melayang saat melaju', len(r[0]) == 4 and min(r[0]) > .9 and max(r[1] or [0]) < .5, r)
+        for simpan in (5, 9):
+            pg.evaluate('id => localStorage.setItem("drone-liar", JSON.stringify({uang: 10, od: 33, id, v2: 3}))', simpan); pg.reload(); pg.wait_for_function('window.droneLiar')
+            a = pg.evaluate('droneLiar.sv.id'); cek(f'simpanan dengan drone nomor {simpan} tetap bisa dibuka', a == 5, a)
+        cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+def kendaraan():
+    with buka('--enable-gpu', '--ignore-gpu-blocklist') as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat, 640, 400); pg.wait_for_function(SIAP, timeout=20000)
+        r = pg.evaluate('''() => droneLiar.VT.map(t => { const g = t.dk.geometry; g.computeBoundingBox(); const a = g.boundingBox; return {n: t.m3, bawah: a.min.y, tinggi: a.max.y - t.hh, depan: -a.min.z - t.hl, belakang: a.max.z - t.hl, lebar: Math.max(-a.min.x, a.max.x) - t.hw, tri: g.index.count / 3, em: [...new Set(g.attributes.em.array)].sort().join()} })''')
+        buruk = [x['n'] for x in r if abs(x['bawah']) > .03 or not -.25 < x['tinggi'] < .12 or max(x['depan'], x['belakang']) > .25 or min(x['depan'], x['belakang']) < -.25 or x['lebar'] > .2]
+        cek('ukuran kendaraan cocok dengan kotak tabrakan', not buruk, [x for x in r if x['n'] in buruk][:2] or f'{len(r)} jenis')
+        cek('kendaraan cukup ringan', max(x['tri'] for x in r) < 6000, max((x['tri'], x['n']) for x in r))
+        cek('tiap kendaraan punya cat, kaca, dan lampu', all(x['em'].count(',') == 3 for x in r), r[0]['em'])
+        r = pg.evaluate('''() => { const G = droneLiar; G.manual = true; G.setGQ(2); const o = {dekat: 0, jauh: 0, lewat: 0, warna: new Set()}; for (const [x, z] of [[-300, 700], [-745, 900], [600, 900]]) for (const w of [0, 1.57, 3.14, 4.71]) { G.toCity(x, z, w); for (let i = 0; i < 40; i++) { Object.assign(G.me, {X: x, Z: z, y: 8, yw: w, v: 0}); G.sim(1/60); if (i > 36) G.draw(1/60) }
+            const hidup = G.CARS.filter(c => c.e).length, n = G.VT.reduce((s, t) => s + t.im.count + t.dk.count, 0); o.dekat += G.VT.reduce((s, t) => s + t.dk.count, 0); o.jauh += n; if (n > hidup) o.lewat++; for (const t of G.VT) for (const m of [t.im, t.dk]) for (let i = 0; i < m.count; i++) o.warna.add([...m.instanceColor.array.slice(i * 3, i * 3 + 3)].map(v => v.toFixed(2)).join()) } o.warna = o.warna.size; return o }''')
+        cek('kendaraan dekat memakai bentuk detail', r['dekat'] > 5 and not r['lewat'], r); cek('kendaraan berwarna-warni', r['warna'] > 12, r['warna'])
+        # taksi biru harus tampil biru: menangkap warna salinan yang tidak sampai ke shader
+        r = pg.evaluate('''() => { const G = droneLiar, m = G.me, hasil = []; G.setGQ(0); G.sv.cam = 2; for (const jauh of [false, true]) { const c = G.CARS.find(c => c.e && c.t.m3 === 'taksi'); if (!c) return null; const dk = c.t.dk; if (jauh) c.t.dk = null; m.X = c.x - c.hz * 4.6; m.Z = c.z + c.hx * 4.6; m.y = .95; m.v = 0; m.yw = Math.atan2(-(c.x - m.X), -(c.z - m.Z)); m.d.g.visible = false; for (let i = 0; i < 12; i++) G.draw(1/30);
+            const g = G.R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, p = new Uint8Array(w * h * 4); G.draw(1/60); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, p); let n = 0; for (let y = h * .3 | 0; y < h * .55; y++) for (let x = w * .3 | 0; x < w * .7; x++) { const i = (y * w + x) * 4; if (p[i + 2] > p[i] + 45) n++ } hasil.push(n / (w * h * .1)); c.t.dk = dk } G.sv.cam = 0; return hasil }''')
+        cek('taksi biru tampil biru, dekat dan jauh', r and min(r) > .15, r)
+        r = pg.evaluate('''() => { const G = droneLiar; let n = 0; for (const t of G.TR) for (const a of t.ak || []) { n++; if (!t.OB.some(o => o.n === 'Angkot')) return -1 } const o = G.TR.reduce((s, t) => s + t.OB.filter(o => o.n === 'Angkot').length, 0); return [n, o] }''')
+        cek('angkot penghalang punya bentuk', r[0] == r[1] and r[0] > 0, r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+if __name__ == '__main__': jalankan(__file__, {'drone': drone, 'kendaraan': kendaraan})

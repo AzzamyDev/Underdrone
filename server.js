@@ -12,7 +12,7 @@ const KEYS = new Set(['look', 'q', 'rc']);              // hanya data yang dipak
 
 /* berkas statis */
 const files = {};
-for (const [url, name, type] of [['/', 'index.html', 'text/html; charset=utf-8'], ['/three.min.js', 'three.min.js', 'text/javascript; charset=utf-8'], ['/kota.js', 'kota.js', 'text/javascript; charset=utf-8']]) {
+for (const [url, name, type] of [['/', 'index.html', 'text/html; charset=utf-8'], ['/three.min.js', 'three.min.js', 'text/javascript; charset=utf-8'], ['/kota.js', 'kota.js', 'text/javascript; charset=utf-8'], ['/3d/drone.glb', '3d/drone.glb', 'model/gltf-binary'], ['/3d/kendaraan.glb', '3d/kendaraan.glb', 'model/gltf-binary']]) {
   const raw = fs.readFileSync(path.join(__dirname, 'public', name));
   files[url] = { type, raw, gz: zlib.gzipSync(raw), tag: '"' + crypto.createHash('sha1').update(raw).digest('hex').slice(0, 16) + '"' };
 }
@@ -59,7 +59,7 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(buf); } catch { return; }
     if (!m || typeof m !== 'object') return;
     if (m.k === 'hi' && !c.peer) {
-      if (!/^[a-z0-9]{16,40}$/.test(m.sid) || !/^[a-z0-9-]{1,24}$/.test(m.room)) return ws.close(1008, 'data salah');
+      if (typeof m.sid !== 'string' || typeof m.room !== 'string' || !/^[a-z0-9]{16,40}$/.test(m.sid) || !/^[a-z0-9-]{1,24}$/.test(m.room)) return ws.close(1008, 'data salah');
       /* sesi rahasia milik browser tidak pernah dikirim ke pemain lain */
       const peer = crypto.createHash('sha256').update(m.sid).digest('hex').slice(0, 16);
       let room = rooms.get(m.room); const old = room && room.get(peer);

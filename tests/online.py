@@ -1,7 +1,7 @@
 """Uji main bareng dengan tiga pemain di satu browser.
 
     python tests/online.py          semua bagian bersamaan
-    python tests/online.py ruang    satu bagian: balapan, macet, server, ruang
+    python tests/online.py ruang    satu bagian: balapan, macet, server, ruang, rusak
 """
 import time
 from alat import buka, cek, halaman, jalankan
@@ -77,4 +77,12 @@ def ruang():
         r = C.evaluate('(() => { const p = [...droneLiar.NT.P.values()][0], q = p.buf[p.buf.length - 1].q, B = droneLiar.B0; return [q[1] <= B[1] + 10, q[2] <= 90, q[3] >= B[2] - 10, !/[<>]/.test(p.n)] })()')
         cek('data palsu dibatasi', all(r), r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'balapan': balapan, 'macet': macet, 'server': server, 'ruang': ruang})
+def rusak():
+    with buka() as (srv, b):
+        galat = []; A = pemain(b, srv.url, galat, 'Ani')
+        # sid atau room yang bukan teks pernah mematikan server
+        kode = A.evaluate('''async () => { const s = 'a'.repeat(20), o = []; for (const [sid, room] of [[[s], 'umum'], [s, ['umum']], [12345678901234567890, 'umum'], [{}, 'umum'], [null, null]]) o.push(await new Promise(r => { const w = new WebSocket(`ws://${location.host}/ws`); w.onopen = () => w.send(JSON.stringify({k: 'hi', sid, room})); w.onclose = e => r(e.code); setTimeout(() => r(0), 3000) })); return o }''')
+        cek('sid atau room yang salah ditolak', kode == [1008] * 5, kode)
+        cek('server tetap hidup', srv.p.poll() is None and A.evaluate('droneLiar.NT.on')); cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+if __name__ == '__main__': jalankan(__file__, {'balapan': balapan, 'macet': macet, 'server': server, 'ruang': ruang, 'rusak': rusak})

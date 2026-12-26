@@ -16,11 +16,14 @@ npm install                  # sekali saja
 npm start                    # http://localhost:3000, ubah dengan PORT
 node --check server.js
 node tools/kota.mjs          # buat ulang public/kota.js; --segar untuk mengambil data peta terbaru
+blender -b -P tools/drone.py       # buat ulang public/3d/drone.glb, perlu Blender 5
+blender -b -P tools/kendaraan.py   # buat ulang public/3d/kendaraan.glb
 
 pip install playwright       # sekali saja, untuk uji
 playwright install chromium
 python tests/solo.py         # peta, tabrakan, lalu lintas, gambar, 15 balapan, 5 tempat rintangan. Satu bagian: python tests/solo.py balapan
 python tests/remote.py        # remote DJI dengan port serial tiruan
+python tests/bentuk.py       # model 3D drone dan kendaraan
 python tests/online.py       # 3 browser: balapan, keluar, macet, server mati, ruang pribadi
 ```
 
@@ -34,6 +37,8 @@ Server membaca isi `public/` saat mulai, jadi jalankan ulang server setelah meng
 | `public/index.html` | Seluruh game: HTML, CSS, JavaScript. Tidak ada proses build. |
 | `public/three.min.js` | three.js 0.147 versi UMD (global `THREE`). Jangan dinaikkan tanpa diminta: shader menempel ke versi ini. |
 | `public/kota.js` | Data peta: bangunan, jalan, lintasan, garasi, SPKLU, lampu, pohon, rel. Hasil `tools/kota.mjs`, jangan diubah dengan tangan. |
+| `public/3d/drone.glb`, `public/3d/kendaraan.glb` | Model 3D buatan Blender. Hasil `tools/drone.py` dan `tools/kendaraan.py`, jangan diubah dengan tangan. |
+| `tools/bentuk.py` | Alat pemodelan yang dipakai kedua skrip Blender itu: bentuk dasar, bayangan celah, penulis GLB, pratinjau. |
 | `tools/kota.mjs` | Pengolah data OpenStreetMap. Rute balapan (`JALUR`), lokasi garasi dan SPKLU (`MAU`), dan tinggi gedung (`TINGGI`) diatur di sini. Data mentah disimpan di `tools/.osm/` dan tidak masuk git. |
 | `server.js` | Berkas statis dan WebSocket `/ws`. Satu-satunya dependensi: `ws`. |
 | `tests/` | Uji otomatis dengan Playwright. |
@@ -53,8 +58,8 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Landmark | Monas, Bundaran HI, Istiqlal, Katedral, Istana Merdeka |
 | Tempat rintangan | `tempat()` (kerangka bersama), `dinding()`, `benda()`, `pintu()`, `kipas()`, `ayun()`, `ban()`, `lift()`, `pintuGeser()`, `pecah()`, `celah()` (jarak ke rintangan), `tempatHidup()`. Isi tiap tempat di bawahnya |
 | Hanya gambar yang terlihat | `saring()` (petak terlihat), `perabot()` (benda kecil dibuat saat didekati), peta cahaya |
-| Lalu lintas Jakarta | `drive()`, `muncul()`, `lanjut()` (pilih belokan), KRL |
-| Drone | `mkDrone()`: bentuk bodi, motor, baterai, baling-baling |
+| Lalu lintas Jakarta | `VT` (jenis kendaraan), `drive()`, `muncul()`, `lanjut()` (pilih belokan), `susunMobil()` (pilih yang terlihat, dekat atau jauh), KRL |
+| Drone | `MD` (model dari GLB), `muatGlb()`, `RANGKA` (letak rotor dan baterai tiap bodi), `mkDrone()` |
 | Suara | Suara motor drone dan musik |
 | Main bareng | `NT`, `wsRoom()`, `connect()`, `netTick()`, `remStep()`, `raceGone()` |
 | Balapan | `start()`, `step()`, `contact()`, `finish()` |
@@ -82,6 +87,13 @@ Lintasan bertingkat dan rintangan:
 - Nomor `EV` dipakai simpanan dan online, jadi jangan digeser: 0-3 jalanan, 4 duel, 5-9 tempat rintangan, 10-14 jalanan tambahan.
 - Di tempat rintangan, gambar, tabrakan jelajah, dan rintangan balapan dibuat dari satu panggilan `dinding()`. Ubah lubangnya di situ saja.
 - AI di tempat rintangan memakai `bidik()`, di jalan memakai cara lama.
+
+Aturan model 3D:
+- Bodi, motor, baling-baling, dan baterai adalah model terpisah karena suku cadang bisa diganti. Letaknya di `RANGKA` harus cocok dengan bodi di `tools/drone.py`.
+- Bentuk dan warna diatur di skrip Blender, bahan dan kilapnya di `mkDrone()`. Geometri dipakai bersama semua drone, jadi `drop()` hanya membuang bahan.
+- Kendaraan harus muat di `hl`, `hw`, `hh` pada `VT` karena itu kotak tabrakannya. Yang jauh memakai bentuk ringan `vGeo()`.
+- Semua `InstancedMesh` yang berbagi satu bahan harus sama-sama punya warna per salinan (`setColorAt`). Kalau tidak, three.js 0.147 membuang warna semuanya.
+- Pratinjau tanpa membuka game: `blender -b -P tools/drone.py -- gambar <folder> layangan`.
 
 Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah scene, `R` adalah renderer, `T` adalah THREE. Jangan dipakai ulang di lingkup luar.
 
