@@ -1,7 +1,7 @@
 """Uji suara: berkas, musik, drone per baling-baling, kendaraan, mengisi daya, dan cadangan kalau rekaman hilang.
 
     python tests/suara.py            semua bagian bersamaan
-    python tests/suara.py kota       satu bagian: berkas, kota, cadangan
+    python tests/suara.py kota       satu bagian: berkas, kota, cadangan, pengaturan
 """
 import json, urllib.error, urllib.request
 from alat import ROOT, buka, cek, halaman, jalankan
@@ -59,4 +59,28 @@ def cadangan():
         pg.evaluate(AWAL); pg.mouse.click(5, 200); pg.wait_for_function('droneLiar.SU.x.menu', timeout=5000)
         r = pg.evaluate('''async () => { const G = droneLiar; G.toCity(100, -640, 0); await putar(800); return [v({g: G.bunyi.eng.g}), await ukur(500)] }'''); cek('tanpa rekaman, drone dan irama tetap jalan', r[0] > .2 and r[1] > .02, r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'berkas': berkas, 'kota': kota, 'cadangan': cadangan})
+def pengaturan():
+    """panel Suara di menu Jeda"""
+    with buka() as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat, 1000, 640); js = pg.evaluate; js(AWAL); pg.mouse.click(5, 200); pg.wait_for_function(SIAP, timeout=20000)
+        js('droneLiar.toCity(100, -640, 0); droneLiar.bunyikan()'); pg.wait_for_function('droneLiar.SU.b.kota', timeout=20000); js('() => putar(700)')
+        js("window.jalur = async () => { await tunggu(250); const B = droneLiar.bunyi; return ['mast', 'mus', 'jD', 'jK', 'jE'].map(k => +B[k].gain.value.toFixed(2)) }; window.lihat = i => !document.getElementById(i).hidden; 0")
+        r = js('jalur()'); cek('keras bawaan sama seperti sebelumnya', r == [.5, .6, 1, 1, 1], r)
+        pg.keyboard.press('p'); pg.click('#o5'); cek('panel suara terbuka dari Jeda', js("lihat('aud') && lihat('over')"))
+        js("droneLiar.manual = false"); pg.wait_for_timeout(1500); r = js('[v(droneLiar.bunyi.vM.kota), v(droneLiar.bunyi.eng)]'); cek('musik terdengar selama panel terbuka, drone tetap diam', r[0] > .4 and r[1] < .02, r)
+        for k in ('aM', 'aK', 'aE'): pg.fill(f'#r{k}', '0')
+        pg.click('[data-au=aD][data-d="-10"]'); r = js('[v(droneLiar.bunyi.eng)]'); pg.wait_for_timeout(200); r += js('[v(droneLiar.bunyi.eng)]'); cek('menggeser volume drone membunyikan contoh', r[1] > .1, r)
+        r = js('jalur()'); cek('tiap geseran hanya mengubah jalurnya', r[0] == .5 and r[1] == 0 and .7 < r[2] < .8 and r[3:] == [0, 0], r); cek('angka ikut berubah', js("document.getElementById('naD').textContent") == '70%')
+        pg.click('[data-sm="2"]'); a = js('jalur()'); pg.click('[data-au=aV][data-d="10"]'); r = js('jalur()'); cek('senyap mematikan semua, menggeser menyalakan lagi', a[0] == 0 and r[0] > .6, [a, r])
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(500); r = js("[lihat('aud'), lihat('over'), Math.max(...Object.values(droneLiar.bunyi.vM).map(v))]"); cek('Esc kembali ke Jeda dan musik berhenti', r[:2] == [False, True] and r[2] < .02, r)
+        pg.reload(); pg.wait_for_function('window.droneLiar'); r = js("['aV', 'aM', 'aD', 'aK', 'aE'].map(k => droneLiar.sv[k])"); cek('pengaturan tersimpan', r == [90, 0, 70, 0, 0], r)
+        js(AWAL); js('droneLiar.toCity(100, -640, 0)'); pg.keyboard.press('p'); pg.click('#o5'); pg.click('[data-aw]'); r = js("['aV', 'aM', 'aD', 'aK', 'aE'].map(k => droneLiar.sv[k])"); cek('kembalikan ke awal', r == [80] * 5, r)
+        # dari garasi: Kontrol & audio, lalu Suara
+        pg.keyboard.press('Escape'); js("window.lihat = i => !document.getElementById(i).hidden; droneLiar.showroom('home'); droneLiar.manual = false"); pg.click('#gk'); pg.click('#kau'); pg.wait_for_function('droneLiar.SU.b.menu', timeout=20000); pg.wait_for_timeout(1500); a = js("[lihat('aud'), lihat('ktl'), v(droneLiar.bunyi.vM.menu)]"); pg.click('[data-au=aD][data-d="10"]'); pg.wait_for_timeout(350); a.append(js('v(droneLiar.bunyi.eng)')); pg.wait_for_timeout(1500); a.append(js('v(droneLiar.bunyi.eng)')); pg.keyboard.press('Escape'); a += js("[lihat('aud'), lihat('ktl')]"); pg.keyboard.press('Escape'); a.append(js("lihat('ktl')"))
+        cek('dari garasi: panel terbuka, contoh drone berbunyi lalu diam, Esc mundur satu langkah', a[:2] == [True, True] and a[2] > .5 and a[3] > .2 and a[4] < .02 and a[5:] == [False, True, False], a); js(AWAL); js('droneLiar.sv.aD = 80; droneLiar.toCity(100, -640, 0)'); pg.keyboard.press('p'); pg.click('#o5')
+        # controller: arah pindah tombol, A menekan, B menutup panel saja
+        r = js("""() => { const G = droneLiar, b = Array.from({length: 17}, () => ({pressed: false, value: 0})), gp = {connected: true, mapping: 'standard', id: 'uji', axes: [0, 0, 0, 0], buttons: b}; navigator.getGamepads = () => [gp]; const tekan = i => { b[i] = {pressed: true, value: 1}; G.readPad(.3); b[i] = {pressed: false, value: 0}; G.readPad(.3) }, o = []; G.readPad(.3); document.querySelector('[data-au=aV][data-d="-10"]').focus(); tekan(0); o.push(G.sv.aV); tekan(15); tekan(0); o.push(G.sv.aV); tekan(13); o.push(document.activeElement.dataset.au); tekan(1); o.push(document.getElementById('aud').hidden, document.getElementById('over').hidden); return o }"""); cek('controller: kecilkan, keraskan, turun, dan tutup', r == [70, 80, 'aM', True, False], r)
+        r = js("() => { const G = droneLiar, u = G.sv.uang; document.getElementById('o5').click(); for (const c of 'UANGKAGET') dispatchEvent(new KeyboardEvent('keydown', {code: 'Key' + c})); return [G.sv.uang - u, document.getElementById('aud').hidden] }"); cek('mengetik di panel tidak menjalankan pintasan', r == [0, False], r)
+        cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+if __name__ == '__main__': jalankan(__file__, {'berkas': berkas, 'kota': kota, 'cadangan': cadangan, 'pengaturan': pengaturan})

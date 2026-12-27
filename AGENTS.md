@@ -22,6 +22,7 @@ python tools/jalur_tempat.py        # salin jalur dan tabrakan tempat rintangan 
 blender -b -P tools/tempat.py      # buat ulang public/3d/tempat/*.glb
 blender -b -P tools/bangunan.py    # buat ulang public/3d/bangunan.glb
 blender -b -P tools/pohon.py       # buat ulang public/3d/pohon.glb
+python tools/promosi.py      # buat ulang ikon dan banner, perlu Playwright, Pillow, dan internet
 python tools/suara.py        # olah ulang public/suara dari tools/.suara, perlu numpy dan ffmpeg
 
 pip install playwright       # sekali saja, untuk uji
@@ -50,6 +51,7 @@ Server membaca isi `public/` saat mulai, jadi jalankan ulang server setelah meng
 | `public/3d/bangunan.glb` | Garasi, SPKLU, dan isi ruang garasi menu, hasil `tools/bangunan.py`. Tabrakannya tetap `solidB()` di bagian "garasi dan SPKLU". |
 | `public/3d/pohon.glb` | Empat jenis pohon, hasil `tools/pohon.py`. |
 | `public/suara/` | Musik dan efek suara dari ElevenLabs, hasil `tools/suara.py`. Prompt tiap suara ada di skrip itu. `daftar.json` berisi panjang putaran, jangan diubah dengan tangan. |
+| `public/ikon/`, `public/promo/` | Ikon dan gambar promosi, hasil `tools/promosi.py`. Yang diubah tangan hanya `ikon.svg`. Banner memakai adegan asli dari game dan wajib memuat tulisan OpenStreetMap. |
 | `tools/bentuk.py` | Alat pemodelan yang dipakai ketiga skrip Blender itu: bentuk dasar, bayangan celah, penulis GLB, pratinjau. |
 | `tools/kota.mjs` | Pengolah data OpenStreetMap. Rute balapan (`JALUR`), lokasi garasi dan SPKLU (`MAU`), dan tinggi gedung (`TINGGI`) diatur di sini. Data mentah disimpan di `tools/.osm/` dan tidak masuk git. |
 | `server.js` | Berkas statis dan WebSocket `/ws`. Satu-satunya dependensi: `ws`. |
@@ -72,13 +74,13 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Hanya gambar yang terlihat | `saring()` (petak terlihat), `perabot()` (benda kecil dibuat saat didekati), peta cahaya |
 | Lalu lintas Jakarta | `VT` (jenis kendaraan), `drive()`, `muncul()`, `lanjut()` (pilih belokan), `susunMobil()` (pilih yang terlihat, dekat atau jauh), KRL |
 | Drone | `MD` (model dari GLB), `muatGlb()`, `RANGKA` (letak rotor dan baterai tiap bodi), `mkDrone()` |
-| Suara | `SU` (rekaman), `saluran()` (suara berulang), `sekali()`, `droneSnd()` (motor buatan kode, beda tipis tiap baling-baling di `BILAH`), `jalanSnd()` (6 kendaraan terdekat, KRL, SPKLU), `klakson()`, `lagu()` (musik garasi dan kota). Balapan memakai irama buatan kode di `music()`. |
+| Suara | `SU` (rekaman), `saluran()` (suara berulang), `sekali()`, `droneSnd()` (motor buatan kode, beda tipis tiap baling-baling di `BILAH`), `jalanSnd()` (6 kendaraan terdekat, KRL, SPKLU), `klakson()`, empat jalur keras-pelan (`mus`, `jD`, `jK`, `jE`), panel `#aud` di Jeda dan di Kontrol & audio (`JALUR`, simpanan `sv.aV` dan kawan-kawan, 80 = bawaan), `lagu()` (musik garasi dan kota). Balapan memakai irama buatan kode di `music()`. |
 | Main bareng | `NT`, `wsRoom()`, `connect()`, `netTick()`, `remStep()`, `raceGone()` |
 | Adegan mulai dan finis | `ADE`, `mulaiAdegan()`, `akhiri()`, `kameraAdegan()`, `lewati()`. Hanya kamera, waktu balapan tidak berubah |
 | Balapan | `start()`, `step()`, `contact()`, `finish()` |
 | Gambar | Kamera, kemudi mouse, `pose()` |
 | Cuaca dan angin | `CUACA` (sebelum Suara), `cuacaJam()` (urutan dari jam dunia, sama untuk semua pemain), `angin()`, `DEBU`, `SALJU`, `sal()` di shader |
-| Mode akro | `akro()`, `m.q` (arah badan), `akroOn()`, `pulih()`, `trik()`. Hanya di kota, pilihan `sv.ak` |
+| Mode akro | Hanya di kota, pilihan `sv.ak`. 1 = akro: tombol mode stabil dengan manuver curam (`manuver()`, `m.ap` dongak, `m.ab` miring) dan salto (`mulaiS()`, `salto()`, `m.sa`). 2 = akro manual ala FPV: `akro()`, `m.q` (arah badan), `akroM()`, `pulih()`. `trik()` untuk keduanya |
 | Mesin | `m.kd` (terbang, turun, darat, mati, naik), `mesin()`, `tombolMesin()`, `alasDi()` (permukaan di bawah), `diAir()` |
 | Autopilot | `AP`, `rute()` (A* di graf jalan), `kemudiAP()`. Hanya mengisi kemudi di `roam()` |
 | Jelajah kota | `roam()`, baterai, tembok, peta |
@@ -150,7 +152,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - Suku cadang dan jenis drone memengaruhi kecepatan, tarikan, kelincahan, turbo, dan baterai.
 - Teleport: Rp10 rb + Rp2 rb per 100 m (`tarif()`). Autopilot gratis, tetapi baterai berkurang.
 - Angin mendorong drone hanya di kota dan mulai terasa di atas 15 m. `ang` di `SHOP` mengatur ketahanannya. Di balapan, cuaca cuma tampilan.
-- Mode Stabil adalah bawaan. Akro pilihan pemain, dan triknya hanya mengisi turbo, tidak memberi uang.
+- Mode Stabil adalah bawaan. Tujuan Akro menurut pemilik adalah manuver: belok curam, naik dan turun curam. W tetap maju dan S mundur. Akro yang harus dimiringkan sendiri terlalu sulit baginya, jadi dipindah ke Akro manual. Akro pilihan pemain, dan triknya hanya mengisi turbo, tidak memberi uang.
 - Mesin hanya bisa mati setelah mendarat. Saat mati, baterai tidak berkurang dan tetap bisa diisi di SPKLU.
 - Satu titik bebas (`TITIKM`, tersimpan di `sv.tt`, `sv.ttx`, `sv.ttz`). Bukan bagian dari `POI`.
 - Cheat (`CHEAT`) hanya diterima saat Jeda. `NITRO` tidak berlaku di balapan bareng dan waktunya tidak masuk rekor (`pakaiN`).

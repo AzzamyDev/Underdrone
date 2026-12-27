@@ -46,7 +46,7 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
 | Ganti sudut kamera | V | LB |
 | Peta (geser dengan seret, perbesar dengan roda mouse atau dua jari) | N | Select |
 | Mendarat, matikan atau nyalakan mesin | X | D-pad bawah |
-| Jeda | P | Start |
+| Jeda, berisi pengaturan suara, kontrol, dan grafis | P | Start |
 
 Di HP, tombol muncul di layar.
 
@@ -92,13 +92,19 @@ Turbo tanpa batas tidak berlaku di balapan bareng teman, dan waktunya tidak dica
 
 ### Mode akro
 
-Terbang bebas di kota: drone bisa miring, terbalik, backflip, dan roll. Balapan tetap memakai mode stabil.
+Hanya di kota, balapan tetap memakai mode stabil. Ganti di Kontrol > Mode terbang, atau tekan R (controller: D-pad atas).
 
-| Aksi | Keyboard | Controller | HP |
+- **Akro:** tombolnya sama dengan mode stabil, tetapi sambil melaju drone menikung jauh lebih tajam, menanjak, dan menukik curam. Tukikan mendatar sendiri sebelum menyentuh tanah. Lepas tombolnya dan drone rata lagi.
+- **Akro manual:** seperti drone FPV asli. Drone tidak rata sendiri, dan harus dimiringkan dulu supaya maju.
+
+| Akro | Keyboard | Controller | HP |
 |---|---|---|---|
-| Nyalakan, matikan | R | D-pad atas | Kontrol > Mode terbang |
+| Salto depan, belakang, roll | Ketuk panah dua kali | Stik kanan | Tombol Salto, arahnya dari stik kiri |
+
+| Akro manual | Keyboard | Controller | HP |
+|---|---|---|---|
 | Miring depan, belakang, samping | Panah, atau tahan klik kiri | Stik kanan | Stik kanan |
-| Gas dan putar arah | W, S, A, D | Stik kiri | Stik kiri |
+| Gas naik turun dan putar arah | W, S, A, D | Stik kiri | Stik kiri |
 | Pulih ke posisi datar | Spasi dua kali | L3 | Ketuk dua kali stik kanan |
 
 ## Main bareng
