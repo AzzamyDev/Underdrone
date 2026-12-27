@@ -18,6 +18,7 @@ node --check server.js
 node tools/kota.mjs          # buat ulang public/kota.js; --segar untuk mengambil data peta terbaru
 blender -b -P tools/drone.py       # buat ulang public/3d/drone.glb, perlu Blender 5
 blender -b -P tools/kendaraan.py   # buat ulang public/3d/kendaraan.glb
+blender -b -P tools/bangunan.py    # buat ulang public/3d/bangunan.glb
 blender -b -P tools/pohon.py       # buat ulang public/3d/pohon.glb
 
 pip install playwright       # sekali saja, untuk uji
@@ -42,6 +43,7 @@ Server membaca isi `public/` saat mulai, jadi jalankan ulang server setelah meng
 | `public/three.min.js` | three.js 0.147 versi UMD (global `THREE`). Jangan dinaikkan tanpa diminta: shader menempel ke versi ini. |
 | `public/kota.js` | Data peta: bangunan, jalan, lintasan, garasi, SPKLU, lampu, pohon, rel. Hasil `tools/kota.mjs`, jangan diubah dengan tangan. |
 | `public/3d/drone.glb`, `public/3d/kendaraan.glb` | Model 3D buatan Blender. Hasil `tools/drone.py` dan `tools/kendaraan.py`, jangan diubah dengan tangan. |
+| `public/3d/bangunan.glb` | Garasi, SPKLU, dan isi ruang garasi menu, hasil `tools/bangunan.py`. Tabrakannya tetap `solidB()` di bagian "garasi dan SPKLU". |
 | `public/3d/pohon.glb` | Empat jenis pohon, hasil `tools/pohon.py`. |
 | `tools/bentuk.py` | Alat pemodelan yang dipakai ketiga skrip Blender itu: bentuk dasar, bayangan celah, penulis GLB, pratinjau. |
 | `tools/kota.mjs` | Pengolah data OpenStreetMap. Rute balapan (`JALUR`), lokasi garasi dan SPKLU (`MAU`), dan tinggi gedung (`TINGGI`) diatur di sini. Data mentah disimpan di `tools/.osm/` dan tidak masuk git. |

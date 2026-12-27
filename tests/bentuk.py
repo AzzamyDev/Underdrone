@@ -10,7 +10,7 @@ SIAP = 'droneLiar.MD.capung && droneLiar.VT.every(t => t.dk)'
 
 def drone():
     with buka('--enable-gpu', '--ignore-gpu-blocklist') as (srv, b):
-        for n in ('drone', 'kendaraan', 'pohon'):
+        for n in ('drone', 'kendaraan', 'pohon', 'bangunan'):
             r = urllib.request.urlopen(f'{srv.url}3d/{n}.glb'); isi = r.read(4)
             cek(f'server mengirim {n}.glb', r.headers['Content-Type'] == 'model/gltf-binary' and isi == b'glTF')
         galat = []; pg = halaman(b, srv.url, galat, 480, 320); pg.wait_for_function(SIAP, timeout=20000)
@@ -53,6 +53,13 @@ def kendaraan():
         r = pg.evaluate('''() => { const G = droneLiar; let n = 0; for (const t of G.TR) for (const a of t.ak || []) { n++; if (!t.OB.some(o => o.n === 'Angkot')) return -1 } const o = G.TR.reduce((s, t) => s + t.OB.filter(o => o.n === 'Angkot').length, 0); return [n, o] }''')
         cek('angkot penghalang punya bentuk', r[0] == r[1] and r[0] > 0, r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
+def bangunan():
+    with buka('--enable-gpu', '--ignore-gpu-blocklist') as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat, 900, 560); pg.wait_for_function('droneLiar.BGM.length >= 18', timeout=20000)
+        r = pg.evaluate('''() => { const G = droneLiar, o = {luar: [], jalur: [], ganda: 0}; G.manual = true; G.setGQ(1); for (const p of G.BGM.filter((p, i, a) => a.findIndex(q => q.k === p.k) === i)) { const a = p.dekatM.geometry.attributes.position.array, K = -p.fz, Q = p.fx; for (let i = 0; i < a.length; i += 3) { const x = a[i], y = a[i + 1], z = a[i + 2]; if (Math.abs(x) > 11 || z < -13.5 || z > 12 || y > 8.8) o.luar.push([p.k, x, y, z]); /* jalur masuk: tidak ada hiasan setinggi terbang yang tidak punya tabrakan */ if (y > .3 && y < 5 && Math.abs(x) < 6 && z < 5) o.jalur.push([p.k, +x.toFixed(1), +y.toFixed(1), +z.toFixed(1)]) } }
+          for (const p of G.BGM) { G.toCity(p.x + p.fx * 20, p.z + p.fz * 20, 0); G.draw(1/60); if (p.dekatM.visible === p.jauhM.visible) o.ganda++ } G.showroom('shop'); G.draw(1/60); const s = document.querySelector('#stats').getBoundingClientRect(), t = document.querySelector('#sheet').getBoundingClientRect(); o.panel = s.bottom <= t.top + 2; return o }''')
+        cek('garasi dan SPKLU di dalam lahannya', not r['luar'], r['luar'][:3]); cek('jalur masuk bebas hiasan', not r['jalur'], r['jalur'][:4]); cek('bentuk dekat dan jauh tidak tampil bersamaan', r['ganda'] == 0, r['ganda']); cek('panel statistik tidak tertutup', r['panel']); cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
 def pohon():
     with buka('--enable-gpu', '--ignore-gpu-blocklist') as (srv, b):
         galat = []; pg = halaman(b, srv.url, galat, 640, 400); pg.on('console', lambda m: m.type == 'error' and galat.append(m.text[:200])); pg.wait_for_function('droneLiar.DKP.length === 4', timeout=20000)
@@ -61,4 +68,4 @@ def pohon():
         cek('semua pohon punya bentuk sedang dan jauh', r['n'][0] == r['n'][1] and not r['beda'] and r['jenis'] == 4, r['n']); cek('pohon dekat memakai bentuk rinci', 0 < r['dekat'] <= r['harus'] and r['menu'] == 0, [r['dekat'], r['harus']]); cek('pohon cukup ringan', max(r['tri']) < 1000, r['tri'])
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'drone': drone, 'kendaraan': kendaraan, 'pohon': pohon})
+if __name__ == '__main__': jalankan(__file__, {'drone': drone, 'kendaraan': kendaraan, 'pohon': pohon, 'bangunan': bangunan})
