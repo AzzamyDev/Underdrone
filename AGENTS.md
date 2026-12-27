@@ -144,6 +144,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - Baterai hanya berkurang di kota. Isi di SPKLU, Rp500 per persen.
 - Baterai habis: diderek ke SPKLU terdekat, bayar paling banyak Rp150 rb, baterai menjadi 30%.
 - Duel Raja Gelasan terbuka setelah menang satu balapan sendirian.
+- Suasana balapan (`SUASANA`): santai, biasa, atau sengit, dipilih acak tiap mulai. `sv.rn` menghitung menang atau kalah beruntun: makin sering menang makin sering sengit. `semangat()` mengatur serangan sesaat tiap lawan. Paksa lewat konsol dengan `droneLiar.suasana = 2` (`null` untuk acak). Tidak berlaku di balapan bareng.
 - Tempat rintangan punya dua cara main: lawan 3 drone, dan lawan waktu (`lw`) dengan medali. Hadiah medali penuh hanya saat naik tingkat, mengulang dapat seperempatnya.
 - Batas tinggi terbang di kota tergantung jenis drone (`ceil`).
 - Suku cadang dan jenis drone memengaruhi kecepatan, tarikan, kelincahan, turbo, dan baterai.

@@ -1,7 +1,7 @@
 """Uji main sendiri: peta, tabrakan, lalu lintas, gambar, semua balapan sampai finis, dan lima tempat rintangan.
 
     python tests/solo.py            semua bagian bersamaan
-    python tests/solo.py balapan    satu bagian: peta, tabrakan, lalulintas, gambar, balapan, gedung, mal, pabrik, taman, stasiun
+    python tests/solo.py balapan    satu bagian: peta, tabrakan, lalulintas, gambar, balapan, lawan, gedung, mal, pabrik, taman, stasiun
 """
 from alat import buka, cek, halaman, jalankan
 
@@ -79,12 +79,23 @@ def gambar():
 def balapan():
     with buka() as (srv, b):
         galat = []; pg = halaman(b, srv.url, galat); pg.evaluate(AWAL)
-        for n, mode, t, hits, pos, rintangan in pg.evaluate('''() => { const G = droneLiar; G.sv.menang = 1; return G.EV.map(e => { G.start(e); G.me.auto = true; let i = 0; for (; i < 60 * 300 && G.mode !== 'end'; i++) G.sim(1/60); return [e.n, G.mode, i / 60, G.s.hits, G.s.all.map(a => a[1]), !!e.v] }) }'''):
+        for n, mode, t, hits, pos, rintangan in pg.evaluate('''() => { const G = droneLiar; G.sv.menang = 1; G.suasana = 1; return G.EV.map(e => { G.start(e); G.me.auto = true; let i = 0; for (; i < 60 * 300 && G.mode !== 'end'; i++) G.sim(1/60); return [e.n, G.mode, i / 60, G.s.hits, G.s.all.map(a => a[1]), !!e.v] }) }'''):
             cek(f'{n} sampai finis', mode == 'end' and 50 < t < 150, f'{t:.0f} detik, {hits} tabrakan')
             cek(f'{n}: lawan ikut sampai akhir', min(pos) > max(pos) * (.9 if rintangan else .93), pos)
         r = pg.evaluate('''() => { const G = droneLiar; localStorage.setItem('drone-liar', JSON.stringify({uang: 777, od: 3, id: 1, v2: 2, b0: 50, b1: 60, w1: 2})); return 1 }'''); pg.reload(); pg.wait_for_function('window.droneLiar')
         r = pg.evaluate('() => { const s = droneLiar.sv; return [s.uang, s.id, s.b0, s.b1, s.w1, s.v2] }')
         cek('simpanan lama: uang dan drone tetap, rekor direset', r == [777, 1, 0, 0, 2, 3], r)
+        cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+def lawan():
+    """Suasana balapan: makin sering menang makin sering sengit, dan lawan yang sengit memang lebih rapat."""
+    with buka() as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat); js = pg.evaluate; js(AWAL)
+        r = js("""() => { const G = droneLiar, o = {}; let R = 5; Math.random = () => (R = R * 16807 % 2147483647) / 2147483647; const f = (m, n) => { G.sv.menang = m; G.sv.rn = n; const c = [0, 0, 0]; for (let i = 0; i < 3000; i++) { G.pilihSuasana(); c[G.suasana] += 1 / 3000 } return c.map(v => +v.toFixed(2)) }; G.start(G.EV[1]); return {baru: f(0, 0), biasa: f(1, 0), kalah: f(3, -4), menang: f(3, 4)} }""")
+        cek('pemain baru tidak mendapat balapan sengit', r['baru'][2] == 0, r['baru']); cek('sengit hanya kadang-kadang, dan mengikuti hasil balapan', .1 < r['biasa'][2] < .3 and r['kalah'][2] < r['biasa'][2] < r['menang'][2] < .55 and r['kalah'][0] > r['biasa'][0], r)
+        r = js("""() => { const G = droneLiar, o = []; G.sv.menang = 1; for (const e of [1, 6]) { const s = []; for (const m of [0, 2]) { let j = 0; for (const b of [11, 77, 501]) { let R = b; Math.random = () => (R = R * 16807 % 2147483647) / 2147483647; G.suasana = m; G.start(G.EV[e]); G.me.auto = true; for (let i = 0; i < 60 * 300 && G.mode !== 'end'; i++) G.sim(1/60); const p = G.racers().map(r => r.p); j += (p[0] - Math.max(...p.slice(1))) / 3 } s.push(+j.toFixed(1)) } o.push(s) } return o }""")
+        cek('lawan sengit lebih rapat daripada santai', all(a > b + 15 for a, b in r), r)
+        r = js("""() => { const G = droneLiar, o = []; G.suasana = 0; G.sv.rn = -3; const jalan = kalah => { G.start(G.EV[1]); G.me.auto = true; for (let i = 0; i < 60 * 300 && G.mode !== 'end'; i++) { if (kalah && G.mode === 'race' && i > 600) G.racers()[1].p = Math.max(G.racers()[1].p, G.me.p + 5); G.sim(1/60) } return G.sv.rn }; o.push(jalan(false), jalan(true), jalan(true)); return o }"""); cek('hasil balapan mengubah hitungan beruntun', r == [1, -1, -2], r)
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
 def rintangan(k):
@@ -131,4 +142,4 @@ def adegan():
         pg.evaluate('() => { const G = droneLiar; G.start(G.EV[1]); for (let i = 0; i < 40; i++) G.sim(1/60) }'); pg.keyboard.press('w'); r = pg.evaluate("[!droneLiar.adegan, droneLiar.mode, document.querySelector('#over').hidden]"); cek('adegan bisa dilewati', r == [True, 'count', True], r)
         r = pg.evaluate("() => { const G = droneLiar; G.sv.cs = 0; G.start(G.EV[1]); return !!G.adegan }"); cek('adegan bisa dimatikan', not r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'peta': peta, 'tabrakan': tabrakan, 'lalulintas': lalulintas, 'gambar': gambar, 'balapan': balapan, 'adegan': adegan, **{n: (lambda k=k: rintangan(k)) for k, n in enumerate(['gedung', 'mal', 'pabrik', 'taman', 'stasiun'])}})
+if __name__ == '__main__': jalankan(__file__, {'peta': peta, 'tabrakan': tabrakan, 'lalulintas': lalulintas, 'gambar': gambar, 'balapan': balapan, 'lawan': lawan, 'adegan': adegan, **{n: (lambda k=k: rintangan(k)) for k, n in enumerate(['gedung', 'mal', 'pabrik', 'taman', 'stasiun'])}})
