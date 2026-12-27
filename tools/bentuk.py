@@ -202,7 +202,7 @@ def tulis(O, berkas, satu=None):
             r, ix = np.unique(r, return_inverse=True); ix = ix.reshape(-1); _, d = np.unique(ix, return_index=True); u = np.argsort(d); b2 = np.empty(len(u), int); b2[u] = np.arange(len(u)); r = r[u]; ix = b2[ix]  # titik diurutkan menurut pemakaian: indeksnya jadi berurutan dan gzip jauh lebih kecil
             p = r['p'][:, :3]; A = {'POSITION': isi(r['p'].copy(), 5122, 'VEC3', 34962, 8, normalized=True, min=p.min(0).tolist(), max=p.max(0).tolist()), 'NORMAL': isi(r['n'].copy(), 5120, 'VEC3', 34962, 4, normalized=True), 'COLOR_0': isi(r['c'].copy(), 5121, 'VEC4', 34962, 4, normalized=True)}
             if b.name in BERGAMBAR: A['TEXCOORD_0'] = isi(r['u'].copy(), 5126, 'VEC2', 34962)
-            prim.append({'attributes': A, 'indices': isi(ix.reshape(-1).astype('<u2'), 5123, 'SCALAR', 34963), 'material': 0 if satu else bh.index(b.name)})
+            prim.append({'attributes': A, 'indices': isi(ix.reshape(-1).astype('<u2' if len(r) < 65535 else '<u4'), 5123 if len(r) < 65535 else 5125, 'SCALAR', 34963), 'material': 0 if satu else bh.index(b.name)})
         J['nodes'].append({'name': o.name, 'mesh': len(J['meshes']), 'scale': [k] * 3, **({'extras': {'roda': json.loads(o['roda'])}} if json.loads(o['roda']) else {})}); J['meshes'].append({'name': o.name, 'primitives': prim})
     while len(data) % 4: data.append(0)
     J['buffers'] = [{'byteLength': len(data)}]; t = json.dumps(J, separators=(',', ':')).encode(); t += b' ' * (-len(t) % 4); open(berkas, 'wb').write(struct.pack('<4sIIII', b'glTF', 2, 28 + len(t) + len(data), len(t), 0x4E4F534A) + t + struct.pack('<II', len(data), 0x004E4942) + data)

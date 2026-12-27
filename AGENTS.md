@@ -18,6 +18,8 @@ node --check server.js
 node tools/kota.mjs          # buat ulang public/kota.js; --segar untuk mengambil data peta terbaru
 blender -b -P tools/drone.py       # buat ulang public/3d/drone.glb, perlu Blender 5
 blender -b -P tools/kendaraan.py   # buat ulang public/3d/kendaraan.glb
+python tools/jalur_tempat.py        # salin jalur dan tabrakan tempat rintangan untuk tools/tempat.py
+blender -b -P tools/tempat.py      # buat ulang public/3d/tempat/*.glb
 blender -b -P tools/bangunan.py    # buat ulang public/3d/bangunan.glb
 blender -b -P tools/pohon.py       # buat ulang public/3d/pohon.glb
 
@@ -107,6 +109,7 @@ Aturan model 3D:
 - Kendaraan harus muat di `hl`, `hw`, `hh` pada `VT` karena itu kotak tabrakannya. Yang jauh dibuat dari fungsi yang sama dengan `KASAR`, `vGeo()` hanya dipakai selama unduhan. Pergantiannya memakai pola titik (`PUDAR`).
 - Titik roda ditandai `M.putaran()`, lalu diputar shader memakai atribut `jln` (jarak tempuh).
 - Semua `InstancedMesh` yang berbagi satu bahan harus sama-sama punya warna per salinan (`setColorAt`). Kalau tidak, three.js 0.147 membuang warna semuanya.
+- Hiasan tempat rintangan (`tools/tempat.py`) tidak punya tabrakan dan tidak boleh masuk jalur: pakai `Tata.bebas()`. Dinding dan rintangannya tetap dari `tempat()`, permukaannya digambar shader `tempat` (`RINCI`) menurut jenis dari warnanya.
 - Pohon punya tiga tingkat: dekat disalin tiap bingkai oleh `susunPohon()`, sedang dan jauh menetap per petak. Shader `pohon0` sampai `pohon2` mengatur batas dan pudarnya.
 - Pratinjau tanpa membuka game: `blender -b -P tools/drone.py -- gambar <folder> layangan`.
 
