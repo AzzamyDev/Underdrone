@@ -16,18 +16,11 @@ AKAR = pathlib.Path(__file__).resolve().parent.parent
 MENTAH, HASIL = AKAR / 'tools/.suara', AKAR / 'public/suara'
 SR, TEPI = 44100, .1
 
-BILAH = ' Steady constant RPM, close microphone, dry, mono, no music, no wind, no doppler, seamless loop.'
 MESIN = ' Constant speed, mono, dry, no horn, no music, no voices, seamless loop, 4 seconds.'
 # nama: (jenis, detik, prompt)
 SUARA = {
     'menu': ('musik', 96, 'Instrumental, moody late-night garage electronica, 100 BPM, A minor. Deep analog sub bass, dusty breakbeat, muted electric guitar licks, warm synth pads, subtle Indonesian gamelan and suling flute samples chopped as texture. Feeling: rainy Jakarta night, neon workshop, anticipation before a street race. Clean mix, restrained energy, no vocals, no big drop, seamless loop, no fade in or fade out.'),
     'kota': ('musik', 96, 'Instrumental, night-drive synthwave mixed with downtempo UK garage, 112 BPM, D minor. Rolling bassline, soft shuffled drums, airy arpeggios, distant kendang percussion and light angklung accents. Feeling: gliding above wet Jakarta streets between skyscrapers, free and calm but moving. Leave space in the mids for drone motor sounds. No vocals, no sudden changes, seamless loop, no fade in or fade out.'),
-    # bilah0 sampai bilah4 mengikuti urutan baling-baling di SHOP
-    'bilah0': ('putar', 6, 'Small quadcopter drone hovering, balanced mid-pitched electric motor buzz, smooth and neutral.' + BILAH),
-    'bilah1': ('putar', 6, 'Racing drone with two-blade propellers, high-pitched sharp whine, thin and aggressive, slight raspy edge.' + BILAH),
-    'bilah2': ('putar', 6, 'Agile FPV drone with five-blade propellers, dense tight buzz, fast flutter, crisp high mids.' + BILAH),
-    'bilah3': ('putar', 6, 'Heavy drone with wide four-blade propellers, low deep hum, soft air chopping, calm and powerful.' + BILAH),
-    'bilah4': ('putar', 6, 'Premium racing drone with six carbon-fiber propellers, smooth turbine-like whir, refined, faint electric harmonics.' + BILAH),
     'cas-mulai': ('sekali', 1, 'Electric charger plug connecting, solid magnetic click followed by a short rising electronic power-up tone, 1 second, dry.'),
     'cas': ('putar', 4, 'Electric vehicle fast charger running, soft 60 Hz hum with a gentle pulsing energy shimmer, steady, 4 seconds, seamless loop.'),
     'cas-penuh': ('sekali', 1, 'Battery fully charged notification, two bright clean ascending chimes, friendly, 1 second, dry.'),

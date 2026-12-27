@@ -73,6 +73,7 @@ def ruang():
         cek('satu ruang pribadi saling terlihat', bertemu(B, 'Cici', 120, -640)); A.wait_for_timeout(500)
         B.evaluate('droneLiar.openMap()'); r = B.evaluate('''() => { const G = droneLiar, b = document.querySelector('#pl [data-o]'); if (!b) return null; b.click(); return [b.textContent, G.PM.s.n, Math.round(G.PM.s.x), document.querySelectorAll('#pl [data-o]').length] }'''); B.evaluate('droneLiar.closeMap()')
         cek('pemain lain tampil dan bisa dipilih di peta', r and 'Cici' in r[0] and r[1] == 'Cici' and abs(r[2] - 120) < 3 and r[3] == 1, r)
+        r = B.evaluate("""() => { const G = droneLiar, p = [...G.NT.P.values()].find(p => p.n === 'Cici'), l = p.buf, n = performance.now(), q = x => [1, x, 2, -640, 0, 0, 0, 0]; p.buf = [{t: n - 180, q: q(100)}, {t: n - 80, q: q(110)}]; const x = G.orangKota().find(o => o.n === 'Cici').x; p.buf = l; return x }"""); cek('tanda pemain di peta dihaluskan antar kiriman', 104 < r < 107, r)
         cek('ruang umum tidak melihat ruang pribadi', A.evaluate('droneLiar.NT.P.size') == 0 and B.evaluate('droneLiar.NT.P.size') == 1)
         # data palsu dari pemain lain dibatasi sesuai kota
         B.evaluate('''() => { window.jalan = false; droneLiar.NT.room.presence({q: [1, 1e9, 1e9, -1e9, 0, 1e9, 9, 1e9, 1], look: {n: '<b>x</b>', l: [99, 99, 99, 99, 99, 99]}}) }'''); C.wait_for_timeout(500)

@@ -19,11 +19,13 @@ node tools/kota.mjs          # buat ulang public/kota.js; --segar untuk mengambi
 blender -b -P tools/drone.py       # buat ulang public/3d/drone.glb, perlu Blender 5
 blender -b -P tools/kendaraan.py   # buat ulang public/3d/kendaraan.glb
 blender -b -P tools/pohon.py       # buat ulang public/3d/pohon.glb
+python tools/suara.py        # olah ulang public/suara dari tools/.suara, perlu numpy dan ffmpeg
 
 pip install playwright       # sekali saja, untuk uji
 playwright install chromium
 python tests/solo.py         # peta, tabrakan, lalu lintas, gambar, 15 balapan, 5 tempat rintangan. Satu bagian: python tests/solo.py balapan
 python tests/remote.py        # remote DJI dengan port serial tiruan
+python tests/suara.py        # musik, suara drone, kendaraan, mengisi daya
 python tests/bentuk.py       # model 3D drone dan kendaraan
 python tests/terbang.py      # mesin, mendarat, hover, akro
 python tests/peta.py         # peta, teleport, autopilot, cheat
@@ -42,6 +44,7 @@ Server membaca isi `public/` saat mulai, jadi jalankan ulang server setelah meng
 | `public/kota.js` | Data peta: bangunan, jalan, lintasan, garasi, SPKLU, lampu, pohon, rel. Hasil `tools/kota.mjs`, jangan diubah dengan tangan. |
 | `public/3d/drone.glb`, `public/3d/kendaraan.glb` | Model 3D buatan Blender. Hasil `tools/drone.py` dan `tools/kendaraan.py`, jangan diubah dengan tangan. |
 | `public/3d/pohon.glb` | Empat jenis pohon, hasil `tools/pohon.py`. |
+| `public/suara/` | Musik dan efek suara dari ElevenLabs, hasil `tools/suara.py`. Prompt tiap suara ada di skrip itu. `daftar.json` berisi panjang putaran, jangan diubah dengan tangan. |
 | `tools/bentuk.py` | Alat pemodelan yang dipakai ketiga skrip Blender itu: bentuk dasar, bayangan celah, penulis GLB, pratinjau. |
 | `tools/kota.mjs` | Pengolah data OpenStreetMap. Rute balapan (`JALUR`), lokasi garasi dan SPKLU (`MAU`), dan tinggi gedung (`TINGGI`) diatur di sini. Data mentah disimpan di `tools/.osm/` dan tidak masuk git. |
 | `server.js` | Berkas statis dan WebSocket `/ws`. Satu-satunya dependensi: `ws`. |
@@ -64,7 +67,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Hanya gambar yang terlihat | `saring()` (petak terlihat), `perabot()` (benda kecil dibuat saat didekati), peta cahaya |
 | Lalu lintas Jakarta | `VT` (jenis kendaraan), `drive()`, `muncul()`, `lanjut()` (pilih belokan), `susunMobil()` (pilih yang terlihat, dekat atau jauh), KRL |
 | Drone | `MD` (model dari GLB), `muatGlb()`, `RANGKA` (letak rotor dan baterai tiap bodi), `mkDrone()` |
-| Suara | Suara motor drone dan musik |
+| Suara | `SU` (rekaman), `saluran()` (suara berulang), `sekali()`, `droneSnd()` (motor buatan kode, beda tipis tiap baling-baling di `BILAH`), `jalanSnd()` (6 kendaraan terdekat, KRL, SPKLU), `klakson()`, `lagu()` (musik garasi dan kota). Balapan memakai irama buatan kode di `music()`. |
 | Main bareng | `NT`, `wsRoom()`, `connect()`, `netTick()`, `remStep()`, `raceGone()` |
 | Balapan | `start()`, `step()`, `contact()`, `finish()` |
 | Gambar | Kamera, kemudi mouse, `pose()` |
@@ -123,6 +126,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - **Arena balapan** sudah dipersempit 20%.
 - **Grafik:** nuansa Jakarta, sedikit mendekati realistis, jalan tidak terlalu memantulkan cahaya.
 - **Asap** di belakang drone tipis seperti asap, bukan garis padat.
+- **Suara drone** memakai motor buatan kode (`mkMotors()`), tiap baling-baling hanya beda tipis. Rekaman ElevenLabs untuk drone sudah dicoba dan tidak dipilih.
 - **Online per sesi browser**, tanpa akun atau login.
 
 ## Aturan permainan
