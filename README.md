@@ -17,6 +17,7 @@ Buka http://localhost:3000. HP dan laptop di WiFi yang sama bisa membuka alamat 
 
 - **Jelajah kota:** ±2 × 3,5 km dan 7.624 bangunan sesuai peta. Ada Monas, Bundaran HI, Istiqlal, Katedral, Istana Merdeka, Thamrin, gang Kebon Kacang, Menteng, dan KRL layang.
 - **10 balapan di jalan asli:** Sirkuit Kebon Kacang, Lingkar Thamrin, Menteng Malam, Keliling Monas, Duel Raja Gelasan, Lingkar Istiqlal, Abdul Muis Malam, Gondangdia Kencang, Putaran Suropati, dan Gang Kampung Bali.
+- **Rintangan khas Jakarta:** proyek jalan layang, galian dengan ekskavator, crane mengangkat balok, kendaraan mogok, warung tenda, dan spanduk. Di gang ada tenda hajatan, gapura, kabel semrawut, dan gerobak.
 - **Lawan berubah-ubah:** tiap balapan bisa santai, biasa, atau sengit. Makin sering menang, makin sering lawannya sengit.
 - **5 tempat rintangan:** lawan 3 drone, bareng teman, atau sendirian mengejar medali emas, perak, dan perunggu.
   - **Gedung Mangkrak:** keluar masuk jendela sampai atap, lalu menukik turun.

@@ -1,7 +1,7 @@
 """Uji main sendiri: peta, tabrakan, lalu lintas, gambar, semua balapan sampai finis, dan lima tempat rintangan.
 
     python tests/solo.py            semua bagian bersamaan
-    python tests/solo.py balapan    satu bagian: peta, tabrakan, lalulintas, gambar, balapan, lawan, gedung, mal, pabrik, taman, stasiun
+    python tests/solo.py balapan    satu bagian: peta, tabrakan, lalulintas, gambar, balapan, jalanan, lawan, gedung, mal, pabrik, taman, stasiun
 """
 from alat import buka, cek, halaman, jalankan
 
@@ -142,4 +142,32 @@ def adegan():
         pg.evaluate('() => { const G = droneLiar; G.start(G.EV[1]); for (let i = 0; i < 40; i++) G.sim(1/60) }'); pg.keyboard.press('w'); r = pg.evaluate("[!droneLiar.adegan, droneLiar.mode, document.querySelector('#over').hidden]"); cek('adegan bisa dilewati', r == [True, 'count', True], r)
         r = pg.evaluate("() => { const G = droneLiar; G.sv.cs = 0; G.start(G.EV[1]); return !!G.adegan }"); cek('adegan bisa dimatikan', not r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'peta': peta, 'tabrakan': tabrakan, 'lalulintas': lalulintas, 'gambar': gambar, 'balapan': balapan, 'lawan': lawan, 'adegan': adegan, **{n: (lambda k=k: rintangan(k)) for k, n in enumerate(['gedung', 'mal', 'pabrik', 'taman', 'stasiun'])}})
+def jalanan():
+    """Adegan rintangan di balapan jalanan: bentuk dan tabrakannya cocok, selalu ada jalan lewat, dan sama di semua perangkat."""
+    SUSUN = '() => JSON.stringify(droneLiar.EV.filter(e => !e.v).map(e => droneLiar.TR[e.t].OB.map(o => [o.n, +o.s.toFixed(2), +o.x.toFixed(2), +o.y.toFixed(2), +o.hx.toFixed(2), +o.hy.toFixed(2)])))'
+    with buka() as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat); js = pg.evaluate; js(AWAL); pg.wait_for_function('Object.keys(droneLiar.RTM).length > 15', timeout=30000)
+        r = js("""() => { const G = droneLiar, o = {adegan: 0, tiang: [], jemuran: 0, jenis: new Set()}; for (const e of G.EV) { if (e.v || e.duel) continue; const t = G.TR[e.t]; for (const g of new Set(t.OB.map(b => b.gr).filter(Boolean))) { o.adegan++; o.jenis.add(g.n); if (g.n === 'layang') o.tiang.push(t.rt.filter(r => r.n.startsWith('pilar') && r.s >= g.s && r.s < g.s + 60).length) } o.jemuran += t.OB.filter(b => /Jemuran|^Kabel$/.test(b.n)).length } return {...o, jenis: o.jenis.size} }""")
+        cek('tiang selalu berderet, tidak ada jemuran di jalan', min(r['tiang']) >= 4 and r['jemuran'] == 0 and r['jenis'] >= 12, r)
+        r = js("""() => { const G = droneLiar, T = THREE, o = {}, v = new T.Vector3(), beda = {}, kosong = {};
+  for (const e of G.EV) { if (e.v || e.duel) continue; G.start(e); const t = G.TR[e.t], n = t.px.length, D = t.D, A = t.OB.filter(b => b.gr);
+    const ke = (x, z, s0) => { let m = 1e9, k = 0; const i0 = Math.floor(s0 / D); for (let j = i0 - 10; j <= i0 + 10; j++) { const i = ((j % n) + n) % n, d = (t.px[i] - x) ** 2 + (t.pz[i] - z) ** 2; if (d < m) { m = d; k = i } } const dx = x - t.px[k], dz = z - t.pz[k]; return [k * D + dx * t.tx[k] + dz * t.tz[k], -dx * t.tz[k] + dz * t.tx[k], t.ww[k]] };
+    for (const r of t.rt) { const g = G.RTM[r.n].d.geometry.attributes.position, dekat = A.filter(b => Math.abs(b.s - r.s) < 26); let buruk = 0, y = 0, jml = 0;
+      for (let i = 0; i < g.count; i += 1 + (g.count >> 10)) { v.fromBufferAttribute(g, i).applyMatrix4(r.M); if (v.y < .5 || v.y > 8.5) continue; const [s, x, w] = ke(v.x, v.z, r.s); if (Math.abs(x) > w - .13) continue; jml++; let m = 1e9;
+        for (const b of dekat) { const dl = b.z ? Math.max(b.s - s, s - b.s - b.z, 0) : Math.max(0, Math.abs(s - b.s) - .7), q = b.g ? b.g(x, v.y) : Math.max(Math.abs(x - b.x) - b.hx, Math.abs(v.y - b.y) - b.hy); m = Math.min(m, Math.max(dl - .3, q)) } if (m > buruk) { buruk = m; y = v.y } }
+      const k = beda[r.n] ||= [0, 0, 0]; if (buruk > k[0]) beda[r.n] = [+buruk.toFixed(2), +y.toFixed(1), jml] } }
+  return beda }""")
+        r = {k: v for k, v in r.items() if v[0] > .35 and not (k == 'gapura' and v[1] > 6.4)}; cek('bentuk rintangan tidak keluar dari tabrakannya', not r, r)
+        # jalan lewat: dari mana pun di awal adegan, bergeser paling cepat 0,3 m tiap meter maju
+        r = js("""() => { const G = droneLiar, o = {n: 0, buntu: [], sempit: 9}, d = .3; for (const e of G.EV) { if (e.v || e.duel) continue; const t = G.TR[e.t], n = t.px.length; for (const g of new Set(t.OB.map(b => b.gr).filter(Boolean))) { o.n++; const A = t.OB.filter(b => b.gr === g), a = Math.min(...A.map(b => b.s)) - 1, z = Math.max(...A.map(b => b.s + (b.z || .5))) + 1; let S = null; for (let s = a; s < z; s += 1) { const w = t.ww[Math.floor(s / t.D) % n] - .4, B = A.filter(b => s + 1 >= b.s && s <= b.s + (b.z || .3)), nx = Math.floor(w / d), N = new Set(); for (let i = -nx; i <= nx; i++) for (let j = 2; j <= 27; j++) { if (S) { let ok = false; for (let u = -1; u < 2 && !ok; u++) for (let v = -1; v < 2; v++) if (S.has((i + u) * 100 + j + v)) { ok = true; break } if (!ok) continue } const x = i * d, y = j * d; if (B.every(b => (b.g ? b.g(x, y) : Math.max(Math.abs(x - b.x) - b.hx, Math.abs(y - b.y) - b.hy)) > .35)) N.add(i * 100 + j) } S = N; if (!S.size) { o.buntu.push([e.n, g.n, Math.round(s)]); break } o.sempit = Math.min(o.sempit, +(S.size * d * d).toFixed(1)) } } } return o }""")
+        cek('setiap adegan bisa dilewati', r['n'] > 200 and not r['buntu'] and r['sempit'] > 3, r)
+        r = js("""() => { const G = droneLiar, o = []; for (const [e, n] of [[1, 'Tiang'], [0, 'Tenda hajatan']]) { G.start(G.EV[e]); for (let i = 0; i < 300 && G.mode !== 'race'; i++) G.sim(1/60); const b = G.OB.find(b => b.n === n), m = G.me; for (const r of G.racers()) if (r !== m) r.p = 0; if (n === 'Tiang') { Object.assign(m, {p: b.s - 12, x: 0, y: 3, v: 40, vx: 0, vy: 0, inv: 0}); G.key.g = 1; const h = G.s.hits; let mx = 0; for (let i = 0; i < 90; i++) { G.sim(1/60); mx = Math.max(mx, m.p) } o.push(G.s.hits - h, mx < b.s) } else { Object.assign(m, {p: b.s + 4, x: .5, y: 2, v: 20, vx: 0, vy: 0, inv: 0}); G.key.g = 1; G.key.u = 1; let geser = 0, tembus = 0; for (let i = 0; i < 20; i++) { const x = m.x; G.sim(1/60); geser = Math.max(geser, Math.abs(m.x - x)); if (m.p < b.s + b.z && m.y > b.y - b.hy + .05) tembus++ } o.push(+geser.toFixed(2), tembus) } G.key.g = G.key.u = 0 } return o }""")
+        cek('menabrak tiang memantul, naik di bawah tenda tertahan tanpa terlempar ke samping', r[0] >= 1 and r[1] and r[2] < .2 and r[3] == 0, r)
+        r = js("""() => { const G = droneLiar, R = G.R, o = {segitiga: 0, panggil: 0}; R.info.autoReset = false; const hit = () => Object.values(G.RTM).reduce((s, m) => s + m.d.count + (m.j ? m.j.count : 0), 0); for (const e of [0, 1, 3]) { G.start(G.EV[e]); for (let p = 0; p < G.TR[G.EV[e].t].L; p += 160) { G.me.p = p; for (let i = 0; i < 3; i++) G.draw(1/60); R.info.reset(); G.draw(1/60); o.segitiga = Math.max(o.segitiga, R.info.render.triangles); o.panggil = Math.max(o.panggil, R.info.render.calls); o.terbanyak = Math.max(o.terbanyak || 0, hit()) } } G.toCity(100, -640, 0); G.draw(1/60); o.kota = hit(); return o }""")
+        cek('rintangan hanya digambar saat balapan dan bebannya wajar', r['kota'] == 0 and r['terbanyak'] > 20 and r['segitiga'] < 900000 and r['panggil'] < 620, r)
+        susun = js(SUSUN); c = b.new_context(viewport={'width': 844, 'height': 390}, has_touch=True, is_mobile=True); hp = c.new_page(); hp.route('**/rintangan.glb', lambda q: q.abort()); hp.goto(srv.url); hp.wait_for_function('window.droneLiar', timeout=30000)
+        cek('susunan rintangan di HP sama dengan di PC', hp.evaluate(SUSUN) == susun and len(susun) > 5000, len(susun))
+        r = hp.evaluate("() => { const G = droneLiar; G.manual = true; G.start(G.EV[1]); G.draw(1/60); const t = G.TR[1]; return [t.ks.visible, t.ks.geometry.index.count > 1000, Object.keys(G.RTM).length] }"); cek('selama model belum terunduh, bentuk sederhananya terlihat', r == [True, True, 0], r); c.close()
+        cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+if __name__ == '__main__': jalankan(__file__, {'peta': peta, 'tabrakan': tabrakan, 'lalulintas': lalulintas, 'gambar': gambar, 'balapan': balapan, 'jalanan': jalanan, 'lawan': lawan, 'adegan': adegan, **{n: (lambda k=k: rintangan(k)) for k, n in enumerate(['gedung', 'mal', 'pabrik', 'taman', 'stasiun'])}})

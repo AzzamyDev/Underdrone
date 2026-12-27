@@ -50,8 +50,10 @@ def kendaraan():
             const o = {}, A = foto(3.2, .5), A2 = foto(3.2, .5); c.jl = .2; const B = foto(3.2, .5); o.diam = beda(A, A2, .45, .45); o.putar = beda(A, B, .45, .45); c.jl = 0; const D = foto(22, 1.4), dk = c.t.dk; c.t.dk = null; const J = foto(22, 1.4); c.t.dk = dk; o.lod = beda(D, J, .09, .06); G.sv.cam = 0;
             const s0 = c.jl; G.toCity(-300, 700, 0); const k = G.CARS.find(c => c.e && c.v > 3), j0 = k.jl; for (let i = 0; i < 30; i++) G.sim(1/60); o.jarak = k.jl - j0; o.v = k.v; const q = G.CARS.find(c => c.e); q.v = 0; return o }''')
         cek('roda berputar menurut jarak dan diam saat berhenti', r['putar'] > r['diam'] + .15 and r['jarak'] > .5, r); cek('bentuk jauh mirip bentuk dekat', r['lod'] < 1.2, r['lod'])
-        r = pg.evaluate('''() => { const G = droneLiar; let n = 0; for (const t of G.TR) for (const a of t.ak || []) { n++; if (!t.OB.some(o => o.n === 'Angkot')) return -1 } const o = G.TR.reduce((s, t) => s + t.OB.filter(o => o.n === 'Angkot').length, 0); return [n, o] }''')
-        cek('angkot penghalang punya bentuk', r[0] == r[1] and r[0] > 0, r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
+        r = pg.evaluate('''() => { const G = droneLiar, o = {kendaraan: 0, tanpaKotak: 0, kurang: []}; for (const t of G.TR) { const A = t.ak || []; o.kendaraan += A.length; for (const a of A) { let ada = false; for (const b of t.OB) if (b.z && Math.abs(b.z - a.hl * 2) < .01) { const s = (b.s + b.z / 2) / t.D, k = Math.round(s) % t.px.length; if (Math.hypot(t.px[k] - a.x, t.pz[k] - a.z) < t.ww[k] + 2) { ada = true; break } } if (!ada) o.tanpaKotak++ }
+          /* jatah salinan di HP 65%: yang terlihat bersamaan tidak boleh lebih dari itu */
+          for (let i = 0; i < t.px.length; i += 10) { const c = {}; for (const a of A) if (Math.hypot(a.x - t.px[i], a.z - t.pz[i]) < 400) c[a.t.m3] = (c[a.t.m3] || 0) + 1; for (const v of G.VT) { const j = v.m3 === 'angkot' ? 40 : Math.ceil(v.n * .65); if (c[v.m3] > j) o.kurang.push([t.name, v.m3, c[v.m3], j]) } } } o.kurang = o.kurang.slice(0, 4); return o }''')
+        cek('kendaraan penghalang punya tabrakan dan selalu tergambar', r['kendaraan'] > 60 and not r['tanpaKotak'] and not r['kurang'], r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
 def bangunan():
     with buka('--enable-gpu', '--ignore-gpu-blocklist') as (srv, b):

@@ -22,6 +22,7 @@ python tools/jalur_tempat.py        # salin jalur dan tabrakan tempat rintangan 
 blender -b -P tools/tempat.py      # buat ulang public/3d/tempat/*.glb
 blender -b -P tools/bangunan.py    # buat ulang public/3d/bangunan.glb
 blender -b -P tools/pohon.py       # buat ulang public/3d/pohon.glb
+blender -b -P tools/rintangan.py   # buat ulang public/3d/rintangan.glb
 python tools/promosi.py      # buat ulang ikon dan banner, perlu Playwright, Pillow, dan internet
 python tools/suara.py        # olah ulang public/suara dari tools/.suara, perlu numpy dan ffmpeg
 
@@ -51,6 +52,7 @@ Server membaca isi `public/` saat mulai, jadi jalankan ulang server setelah meng
 | `public/3d/drone.glb`, `public/3d/kendaraan.glb` | Model 3D buatan Blender. Hasil `tools/drone.py` dan `tools/kendaraan.py`, jangan diubah dengan tangan. |
 | `public/3d/bangunan.glb` | Garasi, SPKLU, dan isi ruang garasi menu, hasil `tools/bangunan.py`. Tabrakannya tetap `solidB()` di bagian "garasi dan SPKLU". |
 | `public/3d/pohon.glb` | Empat jenis pohon, hasil `tools/pohon.py`. |
+| `public/3d/rintangan.glb` | Benda rintangan balapan jalanan (tiang jalan layang, ekskavator, crane, tenda, gapura, dan lain-lain), hasil `tools/rintangan.py`. Tabrakannya di `ADEGAN`. |
 | `public/suara/` | Musik dan efek suara dari ElevenLabs, hasil `tools/suara.py`. Prompt tiap suara ada di skrip itu. `daftar.json` berisi panjang putaran, jangan diubah dengan tangan. |
 | `public/ui/` | Foto kartu di menu dan layar Pilih cara main, dari mockup desain pemilik. |
 | `public/ikon/`, `public/promo/` | Ikon dan gambar promosi, hasil `tools/promosi.py`. Yang diubah tangan hanya `ikon.svg`. Banner memakai adegan asli dari game dan wajib memuat tulisan OpenStreetMap. |
@@ -72,6 +74,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Petak dunia | `TL` (petak 250 m), `MT` (bahan bersama), `SM` dan `ED` (graf jalan), `keJalan()` |
 | Kota | `POI` (garasi, SPKLU, balapan), `EV` (daftar balapan), gedung, tanah, marka, rel, penyeberangan |
 | Landmark | Monas, Bundaran HI, Istiqlal, Katedral, Istana Merdeka |
+| Rintangan | Balapan jalanan: `ADEGAN` (daftar adegan: panjang, lebar jalan yang cocok, bobot, isi), `taruhR()` (model), `kotakR()` dan `batangR()` (tabrakan), `kendR()` (kendaraan berhenti), `tulisR()` dan `TULIS` (semua tulisan), `isiAdegan()` (pemilihan), `susunRintangan()` (yang terlihat) |
 | Tempat rintangan | `tempat()` (kerangka bersama), `dinding()`, `benda()`, `pintu()`, `kipas()`, `ayun()`, `ban()`, `lift()`, `pintuGeser()`, `pecah()`, `celah()` (jarak ke rintangan), `tempatHidup()`. Isi tiap tempat di bawahnya |
 | Hanya gambar yang terlihat | `saring()` (petak terlihat), `perabot()` (benda kecil dibuat saat didekati), peta cahaya |
 | Lalu lintas Jakarta | `VT` (jenis kendaraan), `drive()`, `muncul()`, `lanjut()` (pilih belokan), `susunMobil()` (pilih yang terlihat, dekat atau jauh), KRL |
@@ -88,6 +91,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Jelajah kota | `roam()`, baterai, tembok, peta |
 | Garasi, Controller | Toko, panel, tombol, gamepad |
 | Gaya dan kerangka layar | Satu lembar gaya di `<head>`. Pola bersama: `.k` (kartu bergambar), `.tb` (tombol, `.ya` kuning), `.seg`, `.chip`, `.pil`, `.kt`, `.layar`. `data-lapis` di `<html>` menyembunyikan layar yang tertutup |
+| Panel terbang | Overlay seperti monitor drone (`#dash`): `gauge()` (baterai, tegangan, sisa waktu dari `m.bo`, turbo), `telemetri()` (tinggi, laju naik), `gambarOsd()` (cakrawala, kompas, pita laju dan tinggi di kanvas `#osd`, tiap bingkai) |
 | Pengisi layar | `isi()`, `tulisK()`, `hudRoam()`, `hud()`, `dot()` (penanda peta), `hasil()`, `isiJeda()`, `KD` (daftar tombol) |
 | Remote DJI | `RC`, `rcOpen()`, `rcFeed()` (paket DUML), `rcPad()` (menyamar menjadi gamepad untuk `readPad()`) |
 
@@ -110,7 +114,8 @@ Lintasan bertingkat dan rintangan:
 - Stasiun Hantu ada di bawah tanah: `rongga`, `dasar`, dan `buka` di `TMP`. `lantaiKota()` memberi tinggi lantai saat jelajah.
 - Nomor `EV` dipakai simpanan dan online, jadi jangan digeser: 0-3 jalanan, 4 duel, 5-9 tempat rintangan, 10-14 jalanan tambahan.
 - Di tempat rintangan, gambar, tabrakan jelajah, dan rintangan balapan dibuat dari satu panggilan `dinding()`. Ubah lubangnya di situ saja.
-- AI di tempat rintangan memakai `bidik()`, di jalan memakai cara lama.
+- AI di tempat rintangan memakai `bidik()`. Di jalan ia melihat seluruh adegan terdekat lewat `depanR()`.
+- Susunan rintangan jalanan acak tetap per lintasan (`seed`), supaya sama di semua perangkat. `python tests/solo.py jalanan` memeriksa bentuknya cocok dengan tabrakannya dan selalu ada jalan lewat.
 
 Aturan model 3D:
 - Bodi, motor, baling-baling, dan baterai adalah model terpisah karena suku cadang bisa diganti. Letaknya di `RANGKA` harus cocok dengan bodi di `tools/drone.py`.
@@ -138,8 +143,9 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - **Hanya yang terlihat yang digambar.** Pertahankan saat menambah isi kota.
 - **Kabut bercahaya** tidak dipilih pemilik.
 - **Tempat rintangan** ada lima: Gedung Mangkrak, Mal Sepi, Pabrik Tua, Taman Ria Sunyi, Stasiun Hantu. Jendela dan lubang adalah jalurnya, menabrak hanya melambatkan (tanpa nyawa). Rintangan berbahaya (listrik, uap) dan jalur pintas tidak dipilih. Bangunannya fiktif di lahan kosong, jangan dipindah ke gedung asli.
+- **Rintangan balapan jalanan harus realistis:** adegan jalan Jakarta yang utuh, dan tiang selalu berderet. Jemuran di tengah jalan, kabel tanpa tiang, dan satu tiang sendirian sudah dibuang.
 - **Arena balapan** sudah dipersempit 20%.
-- **Tampilan** memakai desain "Kota malam" dari mockup pemilik: huruf Bricolage Grotesque, panel gelap membulat, kuning `--am` untuk yang penting. Ukuran memakai rem (1rem = 10px pada 1440x810 dan 844x390), kecuali tombol sentuh yang tetap px. HP tegak tidak ada di mockup, diturunkan dari gaya yang sama.
+- **Tampilan** memakai desain "Kota malam" dari mockup pemilik: huruf Bricolage Grotesque, panel gelap membulat, kuning `--am` untuk yang penting. Ukuran memakai rem (1rem = 10px pada 1440x810 dan 844x390), kecuali tombol sentuh yang tetap px. HP tegak tidak ada di mockup, diturunkan dari gaya yang sama. Panel terbang tidak lagi mengikuti mockup: pemilik memintanya seperti monitor drone asli.
 - **Grafik:** nuansa Jakarta, sedikit mendekati realistis, jalan tidak terlalu memantulkan cahaya.
 - **Asap** di belakang drone tipis seperti asap, bukan garis padat.
 - **Suara drone** memakai motor buatan kode (`mkMotors()`), tiap baling-baling hanya beda tipis. Rekaman ElevenLabs untuk drone sudah dicoba dan tidak dipilih.
