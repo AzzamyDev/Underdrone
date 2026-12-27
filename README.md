@@ -94,13 +94,12 @@ Turbo tanpa batas tidak berlaku di balapan bareng teman, dan waktunya tidak dica
 
 Hanya di kota, balapan tetap memakai mode stabil. Ganti di Kontrol > Mode terbang, atau tekan R (controller: D-pad atas).
 
-- **Akro:** tombolnya sama dengan mode stabil, tetapi sambil melaju drone menikung jauh lebih tajam, menanjak, dan menukik curam. Tukikan mendatar sendiri sebelum menyentuh tanah. Lepas tombolnya dan drone rata lagi. Tahan naik lebih lama dan tanjakannya berlanjut jadi backflip, tahan turun jadi frontflip. Satu putaran tiap ditahan; sesudahnya drone naik atau turun lagi seperti biasa. Frontflip perlu ruang di bawah drone.
+- **Akro:** tombolnya sama dengan mode stabil, tetapi sambil melaju drone menikung jauh lebih tajam, menanjak, dan menukik curam. Tukikan mendatar sendiri sebelum menyentuh tanah. Lepas tombolnya dan drone rata lagi.
 - **Akro manual:** seperti drone FPV asli. Drone tidak rata sendiri, dan harus dimiringkan dulu supaya maju.
 
 | Akro | Keyboard | Controller | HP |
 |---|---|---|---|
-| Backflip, frontflip melingkar | Tahan E, tahan Q | Tahan stik kiri ke atas, ke bawah | Tahan stik kiri ke atas, ke bawah |
-| Salto di tempat: depan, belakang, roll | Ketuk panah dua kali | Stik kanan | Tombol Salto, arahnya dari stik kiri |
+| Salto depan, belakang, roll | Ketuk panah dua kali | Stik kanan | Tombol Salto, arahnya dari stik kiri |
 
 | Akro manual | Keyboard | Controller | HP |
 |---|---|---|---|

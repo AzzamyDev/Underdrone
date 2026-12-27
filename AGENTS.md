@@ -82,7 +82,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Balapan | `start()`, `step()`, `contact()`, `finish()` |
 | Gambar | Kamera, kemudi mouse, `pose()` |
 | Cuaca dan angin | `CUACA` (sebelum Suara), `cuacaJam()` (urutan dari jam dunia, sama untuk semua pemain), `angin()`, `DEBU`, `SALJU`, `sal()` di shader |
-| Mode akro | Hanya di kota, pilihan `sv.ak`. 1 = akro: tombol mode stabil dengan manuver curam (`manuver()`, `m.ap` dongak, `m.ab` miring), putaran penuh saat naik atau turun ditahan (`putaran()`, `m.lp`, kameranya `kamL()`), dan salto (`mulaiS()`, `salto()`, `m.sa`). 2 = akro manual ala FPV: `akro()`, `m.q` (arah badan), `akroM()`, `pulih()`. `trik()` untuk keduanya |
+| Mode akro | Hanya di kota, pilihan `sv.ak`. 1 = akro: tombol mode stabil dengan manuver curam (`manuver()`, `m.ap` dongak, `m.ab` miring, `m.gb` condong karena gas dan rem, `m.ka` dongak yang diikuti kamera; semuanya lewat `pegas()` supaya tombol keyboard tetap halus) dan salto (`mulaiS()`, `salto()`, `m.sa`). 2 = akro manual ala FPV: `akro()`, `m.q` (arah badan), `akroM()`, `pulih()`. `trik()` untuk keduanya |
 | Mesin | `m.kd` (terbang, turun, darat, mati, naik), `mesin()`, `tombolMesin()`, `alasDi()` (permukaan di bawah), `diAir()` |
 | Autopilot | `AP`, `rute()` (A* di graf jalan), `kemudiAP()`. Hanya mengisi kemudi di `roam()` |
 | Jelajah kota | `roam()`, baterai, tembok, peta |
@@ -157,7 +157,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - Suku cadang dan jenis drone memengaruhi kecepatan, tarikan, kelincahan, turbo, dan baterai.
 - Teleport: Rp10 rb + Rp2 rb per 100 m (`tarif()`). Autopilot gratis, tetapi baterai berkurang.
 - Angin mendorong drone hanya di kota dan mulai terasa di atas 15 m. `ang` di `SHOP` mengatur ketahanannya. Di balapan, cuaca cuma tampilan.
-- Mode Stabil adalah bawaan. Tujuan Akro menurut pemilik adalah manuver: belok curam, naik dan turun curam. W tetap maju dan S mundur. Naik yang ditahan berlanjut jadi backflip, turun jadi frontflip, satu putaran tiap ditahan. Akro yang harus dimiringkan sendiri terlalu sulit baginya, jadi dipindah ke Akro manual. Akro pilihan pemain, dan triknya hanya mengisi turbo, tidak memberi uang.
+- Mode Stabil adalah bawaan. Tujuan Akro menurut pemilik adalah manuver: belok curam, naik dan turun curam. W tetap maju dan S mundur. Flip otomatis saat naik atau turun ditahan sudah dicoba dan tidak dipilih. Akro yang harus dimiringkan sendiri terlalu sulit baginya, jadi dipindah ke Akro manual. Akro pilihan pemain, dan triknya hanya mengisi turbo, tidak memberi uang.
 - Mesin hanya bisa mati setelah mendarat. Saat mati, baterai tidak berkurang dan tetap bisa diisi di SPKLU.
 - Satu titik bebas (`TITIKM`, tersimpan di `sv.tt`, `sv.ttx`, `sv.ttz`). Bukan bagian dari `POI`.
 - Cheat (`CHEAT`) hanya diterima saat Jeda. `NITRO` tidak berlaku di balapan bareng dan waktunya tidak masuk rekor (`pakaiN`).
