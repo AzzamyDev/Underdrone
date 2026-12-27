@@ -12,7 +12,7 @@ const KEYS = new Set(['look', 'q', 'rc']);              // hanya data yang dipak
 
 /* berkas statis */
 const files = {};
-for (const [url, name, type] of [['/', 'index.html', 'text/html; charset=utf-8'], ['/three.min.js', 'three.min.js', 'text/javascript; charset=utf-8'], ['/kota.js', 'kota.js', 'text/javascript; charset=utf-8'], ['/3d/drone.glb', '3d/drone.glb', 'model/gltf-binary'], ['/3d/kendaraan.glb', '3d/kendaraan.glb', 'model/gltf-binary'], ['/3d/pohon.glb', '3d/pohon.glb', 'model/gltf-binary'], ['/3d/bangunan.glb', '3d/bangunan.glb', 'model/gltf-binary'], ...['gedung'].map(n => [`/3d/tempat/${n}.glb`, `3d/tempat/${n}.glb`, 'model/gltf-binary']),
+for (const [url, name, type] of [['/', 'index.html', 'text/html; charset=utf-8'], ['/three.min.js', 'three.min.js', 'text/javascript; charset=utf-8'], ['/kota.js', 'kota.js', 'text/javascript; charset=utf-8'], ['/3d/drone.glb', '3d/drone.glb', 'model/gltf-binary'], ['/3d/kendaraan.glb', '3d/kendaraan.glb', 'model/gltf-binary'], ['/3d/pohon.glb', '3d/pohon.glb', 'model/gltf-binary'], ['/3d/bangunan.glb', '3d/bangunan.glb', 'model/gltf-binary'], ...['gedung', 'mal', 'pabrik', 'taman', 'stasiun'].map(n => [`/3d/tempat/${n}.glb`, `3d/tempat/${n}.glb`, 'model/gltf-binary']),
   ...fs.readdirSync(path.join(__dirname, 'public/suara')).map(n => ['/suara/' + n, 'suara/' + n, n.endsWith('.mp3') ? 'audio/mpeg' : 'application/json'])]) {
   const raw = fs.readFileSync(path.join(__dirname, 'public', name));
   files[url] = { type, raw, gz: type === 'audio/mpeg' ? null : zlib.gzipSync(raw), tag: '"' + crypto.createHash('sha1').update(raw).digest('hex').slice(0, 16) + '"' };

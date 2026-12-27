@@ -28,7 +28,7 @@ def balapan():
     with buka() as (srv, b):
         galat, r = [], []
         for c in (0, 5):
-            pg = halaman(b, srv.url + '?c', galat); pg.wait_for_timeout(800); r.append(pg.evaluate('''c => { const G = droneLiar; G.manual = true; G.setGQ(0); let R = 1; Math.random = () => (R = R * 16807 % 2147483647) / 2147483647; G.cuaca = c; G.start(G.EV[1]); G.me.auto = true; for (let i = 0; i < 60 * 300 && G.mode !== 'end'; i++) G.sim(1/60); return [G.clock, ...G.s.all.map(a => a[1])] }''', c)); pg.close()
+            pg = halaman(b, srv.url + '?c', galat); pg.evaluate('droneLiar.manual = true'); pg.wait_for_function('droneLiar.DKP.length === 4', timeout=20000); pg.wait_for_timeout(800); r.append(pg.evaluate('''c => { const G = droneLiar; G.manual = true; G.setGQ(0); let R = 1; Math.random = () => (R = R * 16807 % 2147483647) / 2147483647; G.cuaca = c; G.start(G.EV[1]); G.me.auto = true; for (let i = 0; i < 60 * 300 && G.mode !== 'end'; i++) G.sim(1/60); return [G.clock, ...G.s.all.map(a => a[1])] }''', c)); pg.close()
         cek('badai tidak mengubah hasil balapan', r[0] == r[1], r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
 if __name__ == '__main__': jalankan(__file__, {'tampil': tampil, 'angin': angin, 'balapan': balapan})
