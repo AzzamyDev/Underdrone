@@ -120,7 +120,7 @@ def rintangan(k):
         cek('jelajah bebas tidak menembus lantai atau tembok', r['uji'] > 90 and not r['tembus'] and not r['jatuh'], f"{r['uji']} penerbangan {r['tembus'][:4]} {r['jatuh'][:4]}")
         if k == 4:
             r = js("""() => { const G = droneLiar, T = V.t, lewat = (a, b) => { G.toCity(T.px[a], T.pz[a], 0); const m = G.me; m.y = T.py[a] + 1.5; let min = 9; for (let i = a, n = 0; i < b && n < 900; n++) { if (Math.hypot(T.px[i + 1] - m.X, T.pz[i + 1] - m.Z) < 2.5) i++; { m.yw = Math.atan2(-(T.px[i + 1] - m.X), -(T.pz[i + 1] - m.Z)); G.key.g = 1; G.key.d = m.y > T.py[i] + 1.5 ? 1 : 0; G.key.u = m.y < T.py[i] + 1 ? 1 : 0; m.v = Math.min(m.v, 12); G.sim(1/60) } min = Math.min(min, m.y) } G.key.g = G.key.d = G.key.u = 0; return [min, m.y] }; const i0 = T.py.findIndex(y => y < -.1) - 6; const turun = lewat(i0, i0 + 34); G.toCity(V.x - 20, V.z + 10, 0); G.me.y = 2; G.key.d = 1; for (let i = 0; i < 90; i++) G.sim(1/60); G.key.d = 0; return {turun, tanah: G.me.y} }""")
-            cek('bisa terbang turun ke stasiun saat jelajah kota', r['turun'][0] < -5, r['turun']); cek('tanah di atas terowongan tetap padat', r > .1, r['tanah'])
+            cek('bisa terbang turun ke stasiun saat jelajah kota', r['turun'][0] < -5, r['turun']); cek('tanah di atas terowongan tetap padat', r['tanah'] > .1, r['tanah'])
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
 def adegan():
