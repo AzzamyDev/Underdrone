@@ -123,4 +123,12 @@ def rintangan(k):
             cek('bisa terbang turun ke stasiun saat jelajah kota', r['turun'][0] < -5, r['turun']); cek('tanah di atas terowongan tetap padat', r['tanah'] > .3, r['tanah'])
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'peta': peta, 'tabrakan': tabrakan, 'lalulintas': lalulintas, 'gambar': gambar, 'balapan': balapan, **{n: (lambda k=k: rintangan(k)) for k, n in enumerate(['gedung', 'mal', 'pabrik', 'taman', 'stasiun'])}})
+def adegan():
+    with buka() as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat); pg.evaluate(AWAL)
+        r = pg.evaluate('''() => { const G = droneLiar, o = {dinding: [], hitung: [], hasil: 0}; G.sv.menang = 1; G.paksaAdegan = true; for (const e of G.EV) { G.start(e); G.me.auto = true; let n = 0; for (; n < 900 && G.adegan; n++) { G.sim(1/60); if (n % 6 === 0) { G.draw(1/60); const c = G.cam.position; if (G.inside(c.x, c.z, c.y)) o.dinding.push([e.n, 'mulai', +(n / 60).toFixed(1)]) } } o.hitung.push(+(n / 60).toFixed(1), G.mode === 'count' && G.clock === 0); G.me.p = G.s.L * e.laps - 1; for (let i = 0; i < 400 && G.mode !== 'end'; i++) G.sim(1/60); for (n = 0; n < 900 && G.adegan; n++) { G.sim(1/60); if (n % 6 === 0) { G.draw(1/60); const c = G.cam.position; if (G.inside(c.x, c.z, c.y)) o.dinding.push([e.n, 'finis', +(n / 60).toFixed(1)]) } } if (G.mode === 'end' && !document.querySelector('#over').hidden) o.hasil++ } o.n = G.EV.length; return o }''')
+        cek('kamera adegan tidak masuk dinding', len(r['dinding']) <= 3, r['dinding'][:8]); cek('hitung mundur menunggu adegan selesai', all(5 < a < 5.5 for a in r['hitung'][::2]) and all(r['hitung'][1::2]), r['hitung'][:4]); cek('papan hasil muncul setelah adegan finis', r['hasil'] == r['n'], [r['hasil'], r['n']])
+        pg.evaluate('() => { const G = droneLiar; G.start(G.EV[1]); for (let i = 0; i < 40; i++) G.sim(1/60) }'); pg.keyboard.press('w'); r = pg.evaluate("[!droneLiar.adegan, droneLiar.mode, document.querySelector('#over').hidden]"); cek('adegan bisa dilewati', r == [True, 'count', True], r)
+        r = pg.evaluate("() => { const G = droneLiar; G.sv.cs = 0; G.start(G.EV[1]); return !!G.adegan }"); cek('adegan bisa dimatikan', not r); cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+if __name__ == '__main__': jalankan(__file__, {'peta': peta, 'tabrakan': tabrakan, 'lalulintas': lalulintas, 'gambar': gambar, 'balapan': balapan, 'adegan': adegan, **{n: (lambda k=k: rintangan(k)) for k, n in enumerate(['gedung', 'mal', 'pabrik', 'taman', 'stasiun'])}})

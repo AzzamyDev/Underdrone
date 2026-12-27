@@ -67,6 +67,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Drone | `MD` (model dari GLB), `muatGlb()`, `RANGKA` (letak rotor dan baterai tiap bodi), `mkDrone()` |
 | Suara | Suara motor drone dan musik |
 | Main bareng | `NT`, `wsRoom()`, `connect()`, `netTick()`, `remStep()`, `raceGone()` |
+| Adegan mulai dan finis | `ADE`, `mulaiAdegan()`, `akhiri()`, `kameraAdegan()`, `lewati()`. Hanya kamera, waktu balapan tidak berubah |
 | Balapan | `start()`, `step()`, `contact()`, `finish()` |
 | Gambar | Kamera, kemudi mouse, `pose()` |
 | Cuaca dan angin | `CUACA` (sebelum Suara), `cuacaJam()` (urutan dari jam dunia, sama untuk semua pemain), `angin()`, `DEBU`, `SALJU`, `sal()` di shader |
@@ -169,6 +170,7 @@ Server hanya meneruskan keadaan antar pemain dalam satu ruang. Tidak ada data ya
 
 ```js
 droneLiar.manual = true          // hentikan putaran game
+droneLiar.paksaAdegan = true     // adegan tetap diputar walau manual
 droneLiar.setGQ(0)               // grafik ringan
 droneLiar.toCity(100, -640, 0)   // pindah ke kota (lapangan Monas)
 droneLiar.start(droneLiar.EV[1]) // mulai balapan
