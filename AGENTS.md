@@ -70,6 +70,7 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Balapan | `start()`, `step()`, `contact()`, `finish()` |
 | Gambar | Kamera, kemudi mouse, `pose()` |
 | Cuaca dan angin | `CUACA` (sebelum Suara), `cuacaJam()` (urutan dari jam dunia, sama untuk semua pemain), `angin()`, `DEBU`, `SALJU`, `sal()` di shader |
+| Mode akro | `akro()`, `m.q` (arah badan), `akroOn()`, `pulih()`, `trik()`. Hanya di kota, pilihan `sv.ak` |
 | Mesin | `m.kd` (terbang, turun, darat, mati, naik), `mesin()`, `tombolMesin()`, `alasDi()` (permukaan di bawah), `diAir()` |
 | Autopilot | `AP`, `rute()` (A* di graf jalan), `kemudiAP()`. Hanya mengisi kemudi di `roam()` |
 | Jelajah kota | `roam()`, baterai, tembok, peta |
@@ -138,6 +139,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - Suku cadang dan jenis drone memengaruhi kecepatan, tarikan, kelincahan, turbo, dan baterai.
 - Teleport: Rp10 rb + Rp2 rb per 100 m (`tarif()`). Autopilot gratis, tetapi baterai berkurang.
 - Angin mendorong drone hanya di kota dan mulai terasa di atas 15 m. `ang` di `SHOP` mengatur ketahanannya. Di balapan, cuaca cuma tampilan.
+- Mode Stabil adalah bawaan. Akro pilihan pemain, dan triknya hanya mengisi turbo, tidak memberi uang.
 - Mesin hanya bisa mati setelah mendarat. Saat mati, baterai tidak berkurang dan tetap bisa diisi di SPKLU.
 - Satu titik bebas (`TITIKM`, tersimpan di `sv.tt`, `sv.ttx`, `sv.ttz`). Bukan bagian dari `POI`.
 - Cheat (`CHEAT`) hanya diterima saat Jeda. `NITRO` tidak berlaku di balapan bareng dan waktunya tidak masuk rekor (`pakaiN`).
@@ -153,7 +155,7 @@ Server hanya meneruskan keadaan antar pemain dalam satu ruang. Tidak ada data ya
 
 - `p` hanya boleh berisi `look`, `q`, dan `rc`. Nilai `null` menghapus kunci.
   - `look`: nama dan tampilan drone.
-  - `q`: `[1,X,y,Z,yaw,v,turbo,vx,detak]` di kota, `[2,p,y,x,0,v,turbo,vx,detak]` saat balapan, `[3,waktu,...]` setelah finis.
+  - `q`: `[1,X,y,Z,yaw,v,turbo,vx,detak,angguk,miring,mesin]` di kota, `[2,p,y,x,0,v,turbo,vx,detak]` saat balapan, `[3,waktu,...]` setelah finis.
   - `rc`: koordinasi balapan antara tuan rumah dan peserta.
 - `sid` adalah kode acak per tab dan bersifat rahasia. Pemain lain hanya melihat hasil hash-nya. Jangan pernah mengirim `sid` ke pemain lain.
 - Data dari pemain lain tidak dipercaya: nama lewat `cleanN()` dan angka diperiksa di `onPeers()`. Pertahankan ini.

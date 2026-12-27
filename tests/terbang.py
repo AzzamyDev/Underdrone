@@ -1,7 +1,7 @@
 """Uji mesin, mendarat, hover, dan mode akro.
 
     python tests/terbang.py            semua bagian bersamaan
-    python tests/terbang.py mesin      satu bagian: mesin
+    python tests/terbang.py mesin      satu bagian: mesin, akro
 """
 from alat import buka, cek, halaman, jalankan
 
@@ -25,4 +25,16 @@ def mesin():
         pg.evaluate('droneLiar.toCity(100, -640, 0)'); pg.keyboard.press('x'); cek('tombol X mendaratkan', js('droneLiar.me.kd') == 'turun')
         js('''() => { const G = droneLiar; for (const k of ['terbang', 'mati']) { G.me.kd = k; G.me.pr = k === 'mati' ? 0 : 1; G.draw(1/60); G.hud(); G.hud(); G.hud() } }'''); cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'mesin': mesin})
+def akro():
+    with buka() as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat); pg.evaluate(AWAL); js = pg.evaluate; js("droneLiar.cuaca = 0; window.ganti = () => { droneLiar.toCity(100, -640, 0); droneLiar.me.y = 20; droneLiar.sv.bat = 100 }")
+        r = js('''() => { const G = droneLiar, jejak = () => { G.toCity(100, -640, 0); G.me.y = 12; G.key.g = 1; lari(60); G.key.r = 1; lari(60); G.key.g = G.key.r = 0; lari(60); return [G.me.X, G.me.Z, G.me.yw].map(v => +v.toFixed(1)) }; const a = jejak(); G.gantiAkro(); G.gantiAkro(); return [a, jejak(), G.sv.ak] }'''); cek('mode stabil tidak berubah setelah akro dimatikan', r[2] == 0 and all(abs(x - y) < 1.2 for x, y in zip(r[0], r[1])), r)
+        js('ganti(); droneLiar.gantiAkro()'); r = js('''() => { const G = droneLiar; lari(120); return [G.akroOn(), G.me.y, Math.abs(G.me.VX) + Math.abs(G.me.VZ)] }'''); cek('akro: tanpa input tetap melayang', r[0] and abs(r[1] - 20) < 1.5 and r[2] < 1, r)
+        for k, nama in (('d', 'Backflip'), ('u', 'Frontflip'), ('l', 'Roll kiri'), ('r', 'Roll kanan')):
+            r = js('''k => { const G = droneLiar; ganti(); G.me.turbo = .2; let n = '', min = 1; G.key[k] = 1; lari(110, m => { if (m.q) { const u = 1 - 2 * (m.q.x ** 2 + m.q.z ** 2); min = Math.min(min, u) } const t = document.querySelector('#pop').textContent; if (/!$/.test(t)) n = t; return !!n }); G.key[k] = 0; const t = G.me.turbo, u = G.sv.uang; G.pulih(); lari(60); return [n, min, t, 1 - 2 * (G.me.q.x ** 2 + G.me.q.z ** 2), u] }''', k); cek(f'{nama}: terbalik penuh, dikenali, lalu pulih', nama in r[0] and r[1] < -.9 and r[2] > .3 and r[3] > .98 and r[4] == 200, r)
+        r = js('''() => { const G = droneLiar; ganti(); G.key.u = 1; lari(14); G.key.u = 0; G.key.g = 1; lari(150); G.key.g = 0; return [G.me.v, G.me.y, 640 + G.me.Z] }'''); cek('miring ke depan dan gas: melaju', r[0] > 15 and r[2] < -15, r)
+        r = js('''() => { const G = droneLiar; let R = 7; const r = () => (R = R * 16807 % 2147483647) / 2147483647, o = {tembus: 0, luar: 0, n: 0, nan: 0}; for (let k = 0; k < 60; k++) { const e = G.ED[Math.floor(r() * G.ED.length)], q = e.q[e.q.length >> 1]; if (Math.abs(q[0]) > 900 || Math.abs(q[1]) > 1600 || G.near(q[0], q[1]).some(b => b.y0 < 9 && G.keB(b, q[0], q[1]) < .5)) continue; G.toCity(q[0], q[1], r() * 6); G.me.y = 4 + r() * 14; G.sv.bat = 100; o.n++; for (let i = 0; i < 300; i++) { if (i % 20 === 0) for (const k of ['u', 'd', 'l', 'r', 'g', 'al', 't']) G.key[k] = r() < .35 ? 1 : 0; G.sim(1/60); const m = G.me; if (!Number.isFinite(m.X + m.y + m.Z)) o.nan++; if (m.y > G.PF.ceil + .1 || m.y < -.2) o.luar++; if (G.near(m.X, m.Z).some(b => m.y < b.H && m.y > b.y0 && G.keB(b, m.X, m.Z) < -.25)) { o.tembus++; break } } } for (const k in G.key) G.key[k] = 0; return o }'''); cek('akro acak tidak menembus bangunan', r['n'] > 30 and not (r['tembus'] or r['luar'] or r['nan']), r)
+        r = js('''() => { const G = droneLiar; ganti(); G.key.l = 1; lari(20); G.key.l = 0; G.tombolMesin(); lari(900, m => m.kd === 'darat'); const a = G.me.kd; G.draw(1/60); G.sv.cam = 2; ganti(); lari(3); G.draw(1/60); G.sv.cam = 0; G.hud(); G.hud(); G.hud(); G.start(G.EV[1]); return [a, G.akroOn()] }'''); cek('mendarat dari akro, dan balapan tetap stabil', r == ['darat', False], r)
+        cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+if __name__ == '__main__': jalankan(__file__, {'mesin': mesin, 'akro': akro})

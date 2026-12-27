@@ -89,6 +89,17 @@ Masukkan saat menu Jeda terbuka.
 
 Turbo tanpa batas tidak berlaku di balapan bareng teman, dan waktunya tidak dicatat sebagai rekor atau medali.
 
+### Mode akro
+
+Terbang bebas di kota: drone bisa miring, terbalik, backflip, dan roll. Balapan tetap memakai mode stabil.
+
+| Aksi | Keyboard | Controller | HP |
+|---|---|---|---|
+| Nyalakan, matikan | R | D-pad atas | Kontrol > Mode terbang |
+| Miring depan, belakang, samping | Panah, atau tahan klik kiri | Stik kanan | Stik kanan |
+| Gas dan putar arah | W, S, A, D | Stik kiri | Stik kiri |
+| Pulih ke posisi datar | Spasi dua kali | L3 | Ketuk dua kali stik kanan |
+
 ## Main bareng
 
 - Tiap tab browser yang membuka game menjadi satu pemain.
