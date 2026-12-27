@@ -1,7 +1,7 @@
 """Uji mesin, mendarat, hover, dan mode akro.
 
     python tests/terbang.py            semua bagian bersamaan
-    python tests/terbang.py mesin      satu bagian: mesin, akro
+    python tests/terbang.py mesin      satu bagian: mesin, akro, nempel
 """
 from alat import buka, cek, halaman, jalankan
 
@@ -37,4 +37,16 @@ def akro():
         r = js('''() => { const G = droneLiar; ganti(); G.key.l = 1; lari(20); G.key.l = 0; G.tombolMesin(); lari(900, m => m.kd === 'darat'); const a = G.me.kd; G.draw(1/60); G.sv.cam = 2; ganti(); lari(3); G.draw(1/60); G.sv.cam = 0; G.hud(); G.hud(); G.hud(); G.start(G.EV[1]); return [a, G.akroOn()] }'''); cek('mendarat dari akro, dan balapan tetap stabil', r == ['darat', False], r)
         cek('tidak ada galat halaman', not galat, galat[:2] or '')
 
-if __name__ == '__main__': jalankan(__file__, {'mesin': mesin, 'akro': akro})
+def nempel():
+    """drone yang menempel ke tembok atau kendaraan tetap bisa digeser"""
+    with buka() as (srv, b):
+        galat = []; pg = halaman(b, srv.url, galat); pg.evaluate(AWAL); js = pg.evaluate; js('droneLiar.cuaca = 0')
+        r = js('''() => { const G = droneLiar; let w = null; for (const t of G.TL.values()) for (const b of t.b) if (!w && b.r.length === 4 && b.H > 12 && !b.y0) for (let i = 0; i < 4 && !w; i++) { const p = b.r[i], q = b.r[(i + 1) % 4], L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (L < 30) continue; const x = (p[0] + q[0]) / 2, z = (p[1] + q[1]) / 2; let nx = (q[1] - p[1]) / L, nz = (p[0] - q[0]) / L; if (G.keB(b, x + nx, z + nz) < 0) { nx = -nx; nz = -nz } let ok = Math.abs(x) < 900 && Math.abs(z) < 1600; for (let u = -14; u <= 14; u += 2) for (const d of [.6, 3, 6]) { const X = x + nx * d + (q[0] - p[0]) / L * u, Z = z + nz * d + (q[1] - p[1]) / L * u; if (G.near(X, Z).some(k => k !== b && G.keB(k, X, Z) < .5)) ok = false } if (ok) w = {b, x, z, nx, nz} }
+          const a0 = Math.atan2(w.nx, w.nz), o = {}; for (const k of ['g', 'b', 'al', 'ar']) { const X = w.x + w.nx * .41, Z = w.z + w.nz * .41; G.toCity(X, Z, a0 + Math.PI / 4); G.me.y = 5; for (const c of G.CARS) c.e = null; G.key[k] = 1; lari(120, () => { for (const c of G.CARS) c.e = null }); G.key[k] = 0; o[k] = +Math.hypot(G.me.X - X, G.me.Z - Z).toFixed(1); o.tembus = Math.max(o.tembus || 0, -G.keB(w.b, G.me.X, G.me.Z)) } return o }''')
+        cek('menempel miring ke tembok: maju, mundur, geser kiri dan kanan jalan semua', min(r[k] for k in ('g', 'b', 'al', 'ar')) > 8 and r['tembus'] <= 0, r)
+        r = js('''() => { const G = droneLiar, m = () => G.me, o = {n: 0, macet: 0, tembus: 0}; for (const p of G.POI.filter(p => p.k !== 'garasi').slice(0, 12)) { G.toCity(p.x, p.z, 0); m().y = 20; lari(240); for (const c of G.CARS.filter(c => c.e && c.hh >= 1 && Math.hypot(c.x - m().X, c.z - m().Z) < 90).slice(0, 8)) for (const s of [-1, 1]) for (const f of [0, .5]) { if (!c.e) continue; const d = c.hw + .36, X = c.x - c.hz * d * s, Z = c.z + c.hx * d * s; if (G.inside(X, Z, .8)) continue; Object.assign(m(), {X, Z, y: .8, yw: Math.atan2(-c.hx, -c.hz) + f * s, v: 0, st: 0, VX: 0, VZ: 0, vx: 0, vy: 0, wz: 0, inv: 0, kd: 'terbang'}); G.sv.bat = 100; G.key.g = 1; let k = 0; lari(60, q => { const x = q.X - c.x, z = q.Z - c.z, a = Math.abs(x * c.hx + z * c.hz), b = Math.abs(z * c.hx - x * c.hz); if (a < c.hl + .42 && b < c.hw + .4 && Math.abs(q.v) < 1) k++; if (a < c.hl && b < c.hw && q.y < c.hh) o.tembus++ }); G.key.g = 0; o.n++; if (k > 30) o.macet++ } } return o }''')
+        cek('menempel ke kendaraan: gas tetap menggerakkan drone', r['n'] > 60 and r['macet'] == 0 and r['tembus'] < 20, r)
+        r = js('''() => { const G = droneLiar; G.toCity(100, -640, 0); G.tombolMesin(); lari(400, m => m.kd === 'darat'); const Z = G.me.Z; G.key.b = 1; lari(150); G.key.b = 0; return [G.me.kd, G.me.Z - Z] }'''); cek('sesudah mendarat, mundur tetap jalan', r[0] == 'terbang' and r[1] > 5, r)
+        cek('tidak ada galat halaman', not galat, galat[:2] or '')
+
+if __name__ == '__main__': jalankan(__file__, {'mesin': mesin, 'akro': akro, 'nempel': nempel})
