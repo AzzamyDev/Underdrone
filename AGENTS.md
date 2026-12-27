@@ -33,6 +33,7 @@ python tests/suara.py        # musik, suara drone, kendaraan, mengisi daya
 python tests/bentuk.py       # model 3D drone dan kendaraan
 python tests/terbang.py      # mesin, mendarat, hover, akro
 python tests/cuaca.py       # cuaca, angin, debu
+python tests/tampilan.py     # tata letak semua layar di 14 ukuran, PC sampai HP kecil
 python tests/peta.py         # peta, teleport, autopilot, cheat
 python tests/online.py       # 3 browser: balapan, keluar, macet, server mati, ruang pribadi
 ```
@@ -51,6 +52,7 @@ Server membaca isi `public/` saat mulai, jadi jalankan ulang server setelah meng
 | `public/3d/bangunan.glb` | Garasi, SPKLU, dan isi ruang garasi menu, hasil `tools/bangunan.py`. Tabrakannya tetap `solidB()` di bagian "garasi dan SPKLU". |
 | `public/3d/pohon.glb` | Empat jenis pohon, hasil `tools/pohon.py`. |
 | `public/suara/` | Musik dan efek suara dari ElevenLabs, hasil `tools/suara.py`. Prompt tiap suara ada di skrip itu. `daftar.json` berisi panjang putaran, jangan diubah dengan tangan. |
+| `public/ui/` | Foto kartu di menu dan layar Pilih cara main, dari mockup desain pemilik. |
 | `public/ikon/`, `public/promo/` | Ikon dan gambar promosi, hasil `tools/promosi.py`. Yang diubah tangan hanya `ikon.svg`. Banner memakai adegan asli dari game dan wajib memuat tulisan OpenStreetMap. |
 | `tools/bentuk.py` | Alat pemodelan yang dipakai ketiga skrip Blender itu: bentuk dasar, bayangan celah, penulis GLB, pratinjau. |
 | `tools/kota.mjs` | Pengolah data OpenStreetMap. Rute balapan (`JALUR`), lokasi garasi dan SPKLU (`MAU`), dan tinggi gedung (`TINGGI`) diatur di sini. Data mentah disimpan di `tools/.osm/` dan tidak masuk git. |
@@ -80,11 +82,13 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Balapan | `start()`, `step()`, `contact()`, `finish()` |
 | Gambar | Kamera, kemudi mouse, `pose()` |
 | Cuaca dan angin | `CUACA` (sebelum Suara), `cuacaJam()` (urutan dari jam dunia, sama untuk semua pemain), `angin()`, `DEBU`, `SALJU`, `sal()` di shader |
-| Mode akro | Hanya di kota, pilihan `sv.ak`. 1 = akro: tombol mode stabil dengan manuver curam (`manuver()`, `m.ap` dongak, `m.ab` miring) dan salto (`mulaiS()`, `salto()`, `m.sa`). 2 = akro manual ala FPV: `akro()`, `m.q` (arah badan), `akroM()`, `pulih()`. `trik()` untuk keduanya |
+| Mode akro | Hanya di kota, pilihan `sv.ak`. 1 = akro: tombol mode stabil dengan manuver curam (`manuver()`, `m.ap` dongak, `m.ab` miring), putaran penuh saat naik atau turun ditahan (`putaran()`, `m.lp`, kameranya `kamL()`), dan salto (`mulaiS()`, `salto()`, `m.sa`). 2 = akro manual ala FPV: `akro()`, `m.q` (arah badan), `akroM()`, `pulih()`. `trik()` untuk keduanya |
 | Mesin | `m.kd` (terbang, turun, darat, mati, naik), `mesin()`, `tombolMesin()`, `alasDi()` (permukaan di bawah), `diAir()` |
 | Autopilot | `AP`, `rute()` (A* di graf jalan), `kemudiAP()`. Hanya mengisi kemudi di `roam()` |
 | Jelajah kota | `roam()`, baterai, tembok, peta |
 | Garasi, Controller | Toko, panel, tombol, gamepad |
+| Gaya dan kerangka layar | Satu lembar gaya di `<head>`. Pola bersama: `.k` (kartu bergambar), `.tb` (tombol, `.ya` kuning), `.seg`, `.chip`, `.pil`, `.kt`, `.layar`. `data-lapis` di `<html>` menyembunyikan layar yang tertutup |
+| Pengisi layar | `isi()`, `tulisK()`, `hudRoam()`, `hud()`, `dot()` (penanda peta), `hasil()`, `isiJeda()`, `KD` (daftar tombol) |
 | Remote DJI | `RC`, `rcOpen()`, `rcFeed()` (paket DUML), `rcPad()` (menyamar menjadi gamepad untuk `readPad()`) |
 
 Mode game (`mode`): `menu`, `roam` (kota), `count` (hitung mundur), `race`, `end`.
@@ -135,6 +139,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - **Kabut bercahaya** tidak dipilih pemilik.
 - **Tempat rintangan** ada lima: Gedung Mangkrak, Mal Sepi, Pabrik Tua, Taman Ria Sunyi, Stasiun Hantu. Jendela dan lubang adalah jalurnya, menabrak hanya melambatkan (tanpa nyawa). Rintangan berbahaya (listrik, uap) dan jalur pintas tidak dipilih. Bangunannya fiktif di lahan kosong, jangan dipindah ke gedung asli.
 - **Arena balapan** sudah dipersempit 20%.
+- **Tampilan** memakai desain "Kota malam" dari mockup pemilik: huruf Bricolage Grotesque, panel gelap membulat, kuning `--am` untuk yang penting. Ukuran memakai rem (1rem = 10px pada 1440x810 dan 844x390), kecuali tombol sentuh yang tetap px. HP tegak tidak ada di mockup, diturunkan dari gaya yang sama.
 - **Grafik:** nuansa Jakarta, sedikit mendekati realistis, jalan tidak terlalu memantulkan cahaya.
 - **Asap** di belakang drone tipis seperti asap, bukan garis padat.
 - **Suara drone** memakai motor buatan kode (`mkMotors()`), tiap baling-baling hanya beda tipis. Rekaman ElevenLabs untuk drone sudah dicoba dan tidak dipilih.
@@ -152,7 +157,7 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 - Suku cadang dan jenis drone memengaruhi kecepatan, tarikan, kelincahan, turbo, dan baterai.
 - Teleport: Rp10 rb + Rp2 rb per 100 m (`tarif()`). Autopilot gratis, tetapi baterai berkurang.
 - Angin mendorong drone hanya di kota dan mulai terasa di atas 15 m. `ang` di `SHOP` mengatur ketahanannya. Di balapan, cuaca cuma tampilan.
-- Mode Stabil adalah bawaan. Tujuan Akro menurut pemilik adalah manuver: belok curam, naik dan turun curam. W tetap maju dan S mundur. Akro yang harus dimiringkan sendiri terlalu sulit baginya, jadi dipindah ke Akro manual. Akro pilihan pemain, dan triknya hanya mengisi turbo, tidak memberi uang.
+- Mode Stabil adalah bawaan. Tujuan Akro menurut pemilik adalah manuver: belok curam, naik dan turun curam. W tetap maju dan S mundur. Naik yang ditahan berlanjut jadi backflip, turun jadi frontflip, satu putaran tiap ditahan. Akro yang harus dimiringkan sendiri terlalu sulit baginya, jadi dipindah ke Akro manual. Akro pilihan pemain, dan triknya hanya mengisi turbo, tidak memberi uang.
 - Mesin hanya bisa mati setelah mendarat. Saat mati, baterai tidak berkurang dan tetap bisa diisi di SPKLU.
 - Satu titik bebas (`TITIKM`, tersimpan di `sv.tt`, `sv.ttx`, `sv.ttz`). Bukan bagian dari `POI`.
 - Cheat (`CHEAT`) hanya diterima saat Jeda. `NITRO` tidak berlaku di balapan bareng dan waktunya tidak masuk rekor (`pakaiN`).

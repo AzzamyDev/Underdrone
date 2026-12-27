@@ -37,8 +37,8 @@ def balapan():
         cek('balapan bersama dimulai', True)
         for pg in (A, B): pg.evaluate('droneLiar.me.auto = true; window.cepat = 6')
         for pg in (A, B): pg.wait_for_function("droneLiar.mode === 'end'", timeout=60000)
-        A.wait_for_timeout(600); t = A.evaluate("document.querySelector('#od').innerText")
-        cek('hasil memuat kedua pemain', 'Ani (Anda)' in t and 'Budi' in t and 'masih' not in t, ' '.join(t.split())[-90:])
+        A.wait_for_timeout(600); t = A.evaluate("document.querySelector('#ok').innerText")
+        cek('hasil memuat kedua pemain', 'Ani' in t and 'Budi' in t and 'masih' not in t, ' '.join(t.split())[-90:])
         # balapan kedua di Gedung Mangkrak: kaca ikut pecah untuk semua, lalu satu pemain keluar
         ev = A.evaluate('(() => { const e = droneLiar.EV[5]; return [e.x, e.z] })()')
         for pg in (A, B): pg.evaluate('window.cepat = 1'); ke(pg, *ev)
