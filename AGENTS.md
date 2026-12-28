@@ -37,6 +37,7 @@ python tests/cuaca.py       # cuaca, angin, debu
 python tests/tampilan.py     # tata letak semua layar di 14 ukuran, PC sampai HP kecil
 python tests/peta.py         # peta, teleport, autopilot, cheat
 python tests/online.py       # 3 browser: balapan, keluar, macet, server mati, ruang pribadi
+python tests/statistik.py    # hitungan, penyimpanan, privasi, dan halaman /visitors
 ```
 
 Jalankan `solo.py` setelah mengubah mekanik, kota, atau `tools/kota.mjs`, dan `online.py` setelah mengubah `server.js` atau bagian "Main bareng".
@@ -59,6 +60,7 @@ Server membaca isi `public/` saat mulai, jadi jalankan ulang server setelah meng
 | `tools/bentuk.py` | Alat pemodelan yang dipakai ketiga skrip Blender itu: bentuk dasar, bayangan celah, penulis GLB, pratinjau. |
 | `tools/kota.mjs` | Pengolah data OpenStreetMap. Rute balapan (`JALUR`), lokasi garasi dan SPKLU (`MAU`), dan tinggi gedung (`TINGGI`) diatur di sini. Data mentah disimpan di `tools/.osm/` dan tidak masuk git. |
 | `server.js` | Berkas statis dan WebSocket `/ws`. Satu-satunya dependensi: `ws`. |
+| `statistik.js`, `public/visitors.html` | Statistik pengunjung: penghitung di server, dan halaman publik `/visitors` yang membaca `/visitors/data`. |
 | `tests/` | Uji otomatis dengan Playwright. |
 
 ## Peta `public/index.html`
@@ -87,6 +89,8 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Cuaca dan angin | `CUACA` (sebelum Suara), `cuacaJam()` (urutan dari jam dunia, sama untuk semua pemain), `angin()`, `DEBU`, `SALJU`, `sal()` di shader |
 | Mode akro | Hanya di kota, pilihan `sv.ak`. 1 = akro: tombol mode stabil dengan manuver curam (`manuver()`, `m.ap` dongak, `m.ab` miring, `m.gb` condong karena gas dan rem, `m.ka` dongak yang diikuti kamera; semuanya lewat `pegas()` supaya tombol keyboard tetap halus) dan salto (`mulaiS()`, `salto()`, `m.sa`). 2 = akro manual ala FPV: `akro()`, `m.q` (arah badan), `akroM()`, `pulih()`. `trik()` untuk keduanya |
 | Mesin | `m.kd` (terbang, turun, darat, mati, naik), `mesin()`, `tombolMesin()`, `alasDi()` (permukaan di bawah), `diAir()` |
+| Plang cheat | `PLANG` (tiga reklame di kota), `gambarPlang()` menulis isi `CHEAT` menurut alat yang dipakai |
+| Peta dengan controller | `petaPad()` (geser dan zum), `bidikPeta()` (A memilih tempat di bidikan), `PV.j`. D-pad untuk daftar |
 | Autopilot | `AP`, `rute()` (A* di graf jalan), `kemudiAP()`. Hanya mengisi kemudi di `roam()` |
 | Jelajah kota | `roam()`, baterai, tembok, peta |
 | Garasi, Controller | Toko, panel, tombol, gamepad |
@@ -170,11 +174,11 @@ Nama satu huruf dipakai global. `N`, `L`, `D` adalah data lintasan, `S` adalah s
 
 ## Online
 
-Server hanya meneruskan keadaan antar pemain dalam satu ruang. Tidak ada data yang disimpan ke disk.
+Server hanya meneruskan keadaan antar pemain dalam satu ruang. Yang disimpan ke disk hanya statistik kunjungan (`data/statistik.json`, tidak masuk git).
 
 | Arah | Pesan |
 |---|---|
-| Klien ke server | `{k:'hi',sid,room}` sekali di awal, lalu `{k:'p',p}` untuk perubahan |
+| Klien ke server | `{k:'hi',sid,vid,room}` sekali di awal, lalu `{k:'p',p}` untuk perubahan dan `{k:'st',m,b}` untuk statistik |
 | Server ke klien | `{k:'all',me,peers}`, `{k:'u',peer,p}`, `{k:'bye',peer}` |
 
 - `p` hanya boleh berisi `look`, `q`, dan `rc`. Nilai `null` menghapus kunci.
@@ -186,6 +190,15 @@ Server hanya meneruskan keadaan antar pemain dalam satu ruang. Tidak ada data ya
 - Batas server: pesan 4 KB, 40 pesan per detik, 16 pemain per ruang, 200 pemain total.
 - Pemain yang menutup tab langsung hilang. Tanpa kabar 5 detik, drone disembunyikan dan muncul lagi kalau ia kembali.
 - Ruang ditentukan oleh alamat: tanpa hash berarti ruang umum, `#ruang-kode` berarti ruang pribadi.
+
+### Statistik pengunjung
+
+- Halaman `/visitors` sengaja publik dan tanpa rincian perangkat, atas permintaan pemilik.
+- `vid` adalah kode acak tetap di `localStorage` (`drone-liar-kunjungan`). Server hanya menyimpan hash-nya, paling lama 31 hari, dan tidak pernah mengirimnya ke siapa pun. Nama, alamat IP, dan lokasi tidak disimpan.
+- Satu kunjungan = satu browser; kembali dalam 30 menit masih kunjungan yang sama. Hari dan jam memakai WIB.
+- `st.m`: 0 menu, jeda, atau 3 menit tanpa masukan; 1 kota; 2 balapan. Waktu hanya dihitung selama klien masih mengirim kabar. `b` = nomor `EV` balapan yang baru dimulai.
+- `STATISTIK` mengatur letak berkasnya, `mati` berarti di memori saja. Semua uji memakai `mati` supaya data pemilik tidak tercemar.
+- Nama balapan di `visitors.html` (`NAMA`) harus sama dengan `EV`.
 
 ## Menguji lewat konsol
 

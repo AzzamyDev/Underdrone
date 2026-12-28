@@ -12,12 +12,14 @@ def cek(nama, ok, info=''):
     print(('LOLOS ' if ok else 'GAGAL ') + nama + (f'  [{info}]' if info != '' else ''), flush=True)
 
 class Server:
-    def __init__(self):
+    """Statistik kunjungan dimatikan supaya uji tidak mencemari data/statistik.json milik pemilik."""
+    def __init__(self, env=None):
+        self.env = env
         with socket.socket() as s:
             s.bind(('127.0.0.1', 0)); self.port = s.getsockname()[1]
         self.url = f'http://localhost:{self.port}/'; self.nyala()
     def nyala(self):
-        self.p = subprocess.Popen(['node', 'server.js'], cwd=ROOT, env={**os.environ, 'PORT': str(self.port)}, stdout=subprocess.DEVNULL)
+        self.p = subprocess.Popen(['node', 'server.js'], cwd=ROOT, env={'STATISTIK': 'mati', **os.environ, 'PORT': str(self.port), **(self.env or {})}, stdout=subprocess.DEVNULL)
         for _ in range(80):
             try: urllib.request.urlopen(self.url + 'status', timeout=1); return
             except OSError: time.sleep(.1)

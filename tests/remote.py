@@ -51,7 +51,7 @@ def check(name, ok, info=''):
 
 def main():
     port = free_port(); url = f'http://localhost:{port}/'
-    srv = subprocess.Popen(['node', 'server.js'], cwd=ROOT, env={**os.environ, 'PORT': str(port)}, stdout=subprocess.DEVNULL)
+    srv = subprocess.Popen(['node', 'server.js'], cwd=ROOT, env={**os.environ, 'PORT': str(port), 'STATISTIK': 'mati'}, stdout=subprocess.DEVNULL)
     try:
         for _ in range(50):
             try: urllib.request.urlopen(url + 'status', timeout=1); break

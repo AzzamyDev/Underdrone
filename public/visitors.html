@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Statistik pengunjung Underdrone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kunjungan dan lama bermain Underdrone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141116">
+<link rel="icon" href="/ikon/ikon.svg" type="image/svg+xml"><link rel="icon" href="/ikon/ikon-32.png" sizes="32x32">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700;800&display=swap" media="print" onload="this.media='all'">
+<style>
+/* Warna dan huruf sama dengan game ("Kota malam"). Warna data: biru = di kota, kuning = balapan, merah muda = kunjungan */
+:root{color-scheme:dark;--latar:#141116;--kartu:#211c25;--garis:#38313e;--teks:#fff;--redup:#d6cfcb;--samar:#a39aa6;--am:#ffb35c;--tua:#20140a;--kota:#3f9fce;--balap:#d98324;--kunjung:#cf6b90;--huruf:"Bricolage Grotesque",system-ui,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(70rem 26rem at 78% -8rem,#ffb35c24,#0000 70%),radial-gradient(50rem 24rem at 5% -10rem,#3f9fce1f,#0000 70%),var(--latar);color:var(--teks);font:400 16px/1.45 var(--huruf);-webkit-font-smoothing:antialiased}
+main,header,footer{width:min(1160px,100% - 40px);margin-inline:auto}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:18px 28px;padding:44px 0 28px}
+h1{margin:0;font-size:clamp(34px,5vw,54px);line-height:1;font-weight:800;letter-spacing:-.035em}
+header p{margin:10px 0 0;color:var(--redup)}
+header a{margin-left:auto;padding:13px 24px;border-radius:14px;background:var(--am);color:var(--tua);font-weight:700;text-decoration:none}
+a:focus-visible,summary:focus-visible,.plot:focus-visible{outline:3px solid var(--am);outline-offset:3px}
+h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+.petak{display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+.kt{padding:20px 22px;border-radius:20px;background:var(--kartu)}
+.ub h2{font-size:15px;font-weight:600;color:var(--redup);letter-spacing:0}
+.ub b{display:block;margin:6px 0 4px;font-size:42px;line-height:1.05;font-weight:800;letter-spacing:-.03em}
+.ub b small{margin-left:4px;font-size:20px;font-weight:600;letter-spacing:0}
+.ub p{margin:0;color:var(--samar);font-size:15px}
+.ub{grid-column:span 3}.tg{grid-column:span 4}
+#on{grid-column:span 6;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 30px;background:linear-gradient(100deg,#3a2a1c,#211c25 62%)}
+#on b{font-size:84px;line-height:.9}
+#on h2{display:flex;align-items:center;gap:9px}
+#on h2::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--am);animation:denyut 2s ease-out infinite}
+@keyframes denyut{0%{box-shadow:0 0 0 0 #ffb35c99}70%,100%{box-shadow:0 0 0 11px #ffb35c00}}
+#on ul{margin:0;padding:0;list-style:none;font-size:17px;color:var(--redup)}#on li strong{display:inline-block;min-width:1.7em;color:#fff;font-variant-numeric:tabular-nums}
+.gr{grid-column:span 12}.st{grid-column:span 6}
+.gr>h3,.st>h3{font-size:20px}.kt>.ket{margin:3px 0 16px;color:var(--samar);font-size:15px}
+.leg{display:flex;gap:18px;margin:-6px 0 14px;font-size:15px;color:var(--redup)}.leg i{display:inline-block;width:12px;height:12px;margin-right:7px;border-radius:3px;vertical-align:-1px}
+/* grafik kolom: sumbu di kiri, kolom paling lebar 24px, ujung membulat, dasar rata */
+.plot{position:relative;height:210px;margin-left:44px;margin-bottom:26px;border-radius:4px;cursor:default}
+.plot .g{position:absolute;left:0;right:0;height:1px;background:var(--garis)}.plot .g span{position:absolute;right:100%;margin-right:10px;top:-.72em;font-size:13px;color:var(--samar);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kols{position:absolute;inset:0;display:flex}.kol{position:relative;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:2px}
+.kol i{display:block;width:min(24px,100% - 2px);flex:none}.kol i:first-child{border-radius:4px 4px 0 0}
+.kol.pilih::before{content:"";position:absolute;inset:0;background:#ffffff12;border-radius:4px}.kol.pilih i{filter:brightness(1.22)}
+.kol span{position:absolute;top:100%;margin-top:8px;font-size:13px;color:var(--samar);white-space:nowrap}
+.kol em{font-size:14px;font-style:normal;font-weight:700;color:#fff}
+.btg{display:grid;gap:11px;margin:0;padding:0;list-style:none}.btg li{display:grid;grid-template-columns:minmax(0,11.5em) 1fr;align-items:center;gap:14px;font-size:15px}
+.btg div{display:flex;align-items:center;gap:10px}.btg i{height:18px;border-radius:0 4px 4px 0;background:var(--balap);min-width:3px}.btg strong{font-variant-numeric:tabular-nums}
+.kosong{padding:34px 0;color:var(--samar);text-align:center}
+details{margin-top:12px;font-size:15px}summary{width:max-content;padding:4px 0;color:var(--redup);cursor:pointer;border-radius:4px}
+details div{max-height:260px;overflow:auto;margin-top:8px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:6px 10px 6px 0;text-align:right;border-bottom:1px solid var(--garis);font-weight:400}th:first-child,td:first-child{text-align:left}thead th{color:var(--samar);position:sticky;top:0;background:var(--kartu)}
+#ujung{position:fixed;z-index:5;pointer-events:none;padding:10px 14px;border-radius:12px;background:#0d0b0f;box-shadow:0 6px 24px #000a,0 0 0 1px var(--garis);font-size:14px;line-height:1.5}#ujung[hidden]{display:none}
+#ujung div{color:var(--samar)}#ujung p{margin:0;display:flex;align-items:center;gap:8px;color:var(--redup)}#ujung strong{color:#fff}#ujung i{width:12px;height:3px;border-radius:2px}
+footer{padding:26px 0 48px;color:var(--samar);font-size:15px}footer p{margin:0 0 6px;max-width:70ch}
+#galat{margin:0 0 14px;padding:12px 18px;border-radius:14px;background:#4a201b;color:#ffd9d2}
+@media(max-width:900px){.ub:not(.tg){grid-column:span 6}#on{grid-column:span 12}.st{grid-column:span 12}}
+@media(max-width:560px){.tg{grid-column:span 6}.tg:has(#k0){grid-column:span 12}main,header,footer{width:calc(100% - 28px)}header{padding:28px 0 20px}header a{margin-left:0}.petak{gap:10px}.kt{padding:16px}.ub b{font-size:34px}#on b{font-size:68px}.plot{height:170px;margin-left:38px}.btg li{grid-template-columns:1fr;gap:4px}}
+@media(prefers-reduced-motion:reduce){#on h2::before{animation:none}}
+</style>
+</head>
+<body>
+<header><div><h1>Statistik pengunjung</h1><p id="sejak">Memuat angka…</p></div><a href="/">Main Underdrone</a></header>
+<main>
+  <p id="galat" role="alert" hidden></p>
+  <div class="petak" id="isi" hidden>
+    <section class="kt ub" id="on"><div><h2>Sedang online</h2><b id="o0">0</b></div><ul><li><strong id="o1">0</strong> terbang di kota</li><li><strong id="o2">0</strong> balapan</li><li><strong id="o3">0</strong> di menu atau jeda</li><li><strong id="o4">0</strong> terbanyak hari ini</li></ul></section>
+    <section class="kt ub"><h2>Rata-rata bermain</h2><b id="r0"></b><p>per kunjungan, 30 hari</p></section>
+    <section class="kt ub"><h2>Total bermain</h2><b id="r1"></b><p id="r2"></p></section>
+    <section class="kt ub tg"><h2>Kunjungan hari ini</h2><b id="k0"></b><p id="u0"></p></section>
+    <section class="kt ub tg"><h2>Kunjungan 7 hari</h2><b id="k1"></b><p id="u1"></p></section>
+    <section class="kt ub tg"><h2>Kunjungan 30 hari</h2><b id="k2"></b><p id="u2"></p></section>
+    <section class="kt gr"><h3>Kunjungan per hari</h3><p class="ket">30 hari terakhir</p><div id="g1"></div></section>
+    <section class="kt gr"><h3>Lama bermain per hari</h3><p class="ket" id="g2k"></p><p class="leg"><span><i style="background:var(--kota)"></i>Di kota</span><span><i style="background:var(--balap)"></i>Balapan</span></p><div id="g2"></div></section>
+    <section class="kt st"><h3>Jam paling ramai</h3><p class="ket">Kunjungan menurut jam WIB, 30 hari terakhir</p><div id="g3"></div></section>
+    <section class="kt st"><h3>Balapan paling sering dimainkan</h3><p class="ket">Berapa kali dimulai, 30 hari terakhir</p><div id="g4"></div></section>
+  </div>
+</main>
+<footer><p>Lama bermain dihitung saat terbang di kota atau balapan. Menu, jeda, dan tab yang ditinggal tidak ikut dihitung.</p><p>Tidak ada nama, alamat IP, atau lokasi yang disimpan. Pengunjung dibedakan lewat kode acak di browser, jadi berganti browser terhitung sebagai pengunjung baru.</p></footer>
+<div id="ujung" hidden></div>
+<script>
+'use strict';
+/* nama balapan menurut nomornya, sama dengan EV di index.html (dijaga tests/statistik.py) */
+const NAMA=['Sirkuit Kebon Kacang','Lingkar Thamrin','Menteng Malam','Keliling Monas','Duel Raja Gelasan','Gedung Mangkrak','Mal Sepi','Pabrik Tua','Taman Ria Sunyi','Stasiun Hantu','Lingkar Istiqlal','Abdul Muis Malam','Gondangdia Kencang','Putaran Suropati','Gang Kampung Bali'];
+const $=i=>document.getElementById(i),el=(n,k,t)=>{const e=document.createElement(n);if(k)e.className=k;if(t!==undefined)e.textContent=t;return e};
+const BULAN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const bil=v=>v.toLocaleString('id-ID'),tgl=(t,p)=>{const[y,m,d]=t.split('-').map(Number);return p?`${HARI[new Date(Date.UTC(y,m-1,d)).getUTCDay()]}, ${d} ${BULAN[m-1]} ${y}`:`${d} ${BULAN[m-1]}`};
+const des=v=>v.toLocaleString('id-ID',{maximumFractionDigits:1});
+/* lama dalam detik menjadi [angka, satuan] */
+const lama=s=>s<60?[bil(Math.round(s)),'detik']:s<5400?[bil(Math.round(s/60)),'menit']:[des(s/3600),'jam'],lamaT=s=>lama(s).join(' ');
+const tulis=(i,v,s)=>{$(i).textContent=v;if(s)$(i).append(el('small','',s))};
+/* angka sumbu yang bulat, paling banyak empat garis */
+const sumbu=(m,bulat)=>{if(!m)return[0,1];const p=10**Math.floor(Math.log10(m/3)),l=[1,2,5,10].map(k=>k*p).find(l=>m/l<=4)||10*p,s=bulat?Math.max(1,Math.round(l)):l,a=[];for(let v=0;v<m+s;v+=s)a.push(+v.toFixed(6));return a};
+const U=$('ujung'),tutup=()=>{U.hidden=true;document.querySelectorAll('.kol.pilih').forEach(e=>e.classList.remove('pilih'))};
+/* data: [{x label sumbu, judul, seri: [{n nama, v nilai, t tulisan, c warna}]}] dari bawah ke atas. Bisa dibaca dengan mouse, sentuhan, dan panah kiri kanan */
+const kolom=(wadah,data,{bulat=true,label=v=>bil(v),puncak=false,kepala,nama})=>{const W=$(wadah),buka=W.querySelector('details')?.open,tot=data.map(d=>d.seri.reduce((s,q)=>s+q.v,0)),mx=Math.max(...tot);if(!mx){W.replaceChildren(el('p','kosong','Belum ada data. Angkanya muncul setelah ada yang bermain.'));return}
+  const G=sumbu(mx,bulat),H=G[G.length-1],P=el('div','plot'),K=el('div','kols');P.tabIndex=0;P.setAttribute('role','group');P.setAttribute('aria-label',nama+'. Pakai panah kiri dan kanan untuk membaca tiap kolom.');
+  for(const v of G){const g=el('div','g');g.style.bottom=v/H*100+'%';g.append(el('span','',label(v)));P.append(g)}
+  data.forEach((d,i)=>{const k=el('div','kol');if(puncak&&tot[i]===mx&&tot.indexOf(mx)===i)k.append(el('em','',label(tot[i])));for(const q of[...d.seri].reverse())if(q.v){const b=el('i');b.style.cssText=`height:max(2px,calc(${q.v/H*100}% - ${d.seri.length>1?1:0}px));background:${q.c}`;if(!k.querySelector('i'))b.style.borderRadius='4px 4px 0 0';k.append(b)}if(d.x)k.append(el('span','',d.x));K.append(k)});P.append(K);let ke=data.length-1;
+  const lihat=i=>{ke=Math.max(0,Math.min(data.length-1,i));tutup();const k=K.children[ke],r=k.getBoundingClientRect(),d=data[ke];k.classList.add('pilih');U.replaceChildren(el('div','',d.judul));for(const q of d.seri){const p=el('p'),w=el('i');w.style.background=q.c;p.append(w,el('strong','',q.t),q.n);U.append(p)}U.hidden=false;const u=U.getBoundingClientRect();U.style.left=Math.max(8,Math.min(innerWidth-u.width-8,r.left+r.width/2-u.width/2))+'px';U.style.top=Math.max(8,P.getBoundingClientRect().top-u.height-6)+'px'};
+  P.onpointermove=P.onpointerdown=e=>{const r=P.getBoundingClientRect();lihat(Math.floor((e.clientX-r.left)/r.width*data.length))};P.onpointerleave=P.onblur=tutup;P.onfocus=()=>{if(P.matches(':focus-visible'))lihat(ke)};P.onkeydown=e=>{const j={ArrowLeft:-1,ArrowRight:1}[e.key];if(j){e.preventDefault();lihat(ke+j)}else if(e.key==='Escape')tutup()};
+  W.replaceChildren(P,tabel(kepala,data.map(d=>[d.judul,...d.seri.map(q=>q.t)]),buka))};
+const tabel=(kepala,baris,buka)=>{const D=el('details'),w=el('div'),t=el('table'),h=el('thead'),b=el('tbody'),r=(L,n)=>{const e=el('tr');for(const c of L)e.append(el(n,'',c));return e};D.open=!!buka;h.append(r(kepala,'th'));for(const x of baris)b.append(r(x,'td'));t.append(h,b);w.append(t);D.append(el('summary','','Lihat sebagai tabel'),w);return D};
+let sebelum='';
+const gambar=d=>{tulis('sejak',`Dicatat sejak ${tgl(d.mulai)} ${d.mulai.slice(0,4)}. Diperbarui pukul ${new Date(d.waktu).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit'})} WIB.`);
+  tulis('o0',bil(d.online.total));tulis('o1',bil(d.online.kota));tulis('o2',bil(d.online.balap));tulis('o3',bil(d.online.menu));tulis('o4',bil(d.online.puncak));
+  tulis('r0',...lama(d.bulan.k?d.bulan.main/d.bulan.k:0));tulis('r1',...lama(d.semua.main));tulis('r2',`dari ${bil(d.semua.k)} kunjungan`);
+  tulis('k0',bil(d.hari.k));tulis('u0',`${bil(d.hari.u)} pengunjung berbeda, kemarin ${bil(d.kemarin)} kunjungan`);tulis('k1',bil(d.minggu.k));tulis('u1',`${bil(d.minggu.u)} pengunjung berbeda`);tulis('k2',bil(d.bulan.k));tulis('u2',`${bil(d.bulan.u)} pengunjung berbeda`);
+  /* grafik hanya digambar ulang kalau angkanya berubah, supaya keterangan yang sedang dibaca tidak hilang */
+  const s=JSON.stringify([d.harian,d.jam,d.balapan]);if(s===sebelum)return;sebelum=s;tutup();const x=i=>(d.harian.length-1-i)%7===0?tgl(d.harian[i].t):'';
+  kolom('g1',d.harian.map((h,i)=>({x:x(i),judul:tgl(h.t,1),seri:[{n:'kunjungan',v:h.k,t:bil(h.k),c:'var(--kunjung)'}]})),{puncak:true,kepala:['Hari','Kunjungan'],nama:'Kunjungan per hari'});
+  const jam=Math.max(...d.harian.map(h=>h.kota+h.balap))>=7200,sat=jam?3600:60;$('g2k').textContent=`Dalam ${jam?'jam':'menit'}, 30 hari terakhir`;
+  kolom('g2',d.harian.map((h,i)=>({x:x(i),judul:tgl(h.t,1),seri:[{n:'di kota',v:h.kota/sat,t:lamaT(h.kota),c:'var(--kota)'},{n:'balapan',v:h.balap/sat,t:lamaT(h.balap),c:'var(--balap)'}]})),{bulat:false,label:des,kepala:['Hari','Di kota','Balapan'],nama:'Lama bermain per hari'});
+  kolom('g3',d.jam.map((v,j)=>({x:j%4?'':String(j).padStart(2,'0'),judul:`Pukul ${String(j).padStart(2,'0')}.00 sampai ${String(j).padStart(2,'0')}.59`,seri:[{n:'kunjungan',v,t:bil(v),c:'var(--kunjung)'}]})),{puncak:true,kepala:['Jam','Kunjungan'],nama:'Kunjungan menurut jam'});
+  const B=d.balapan.filter(([i])=>NAMA[i]).slice(0,8);if(!B.length)$('g4').replaceChildren(el('p','kosong','Belum ada balapan yang dimulai.'));else{const L=el('ul','btg');for(const[i,n]of B){const l=el('li'),w=el('div'),b=el('i');b.style.width=`calc(${n/B[0][1]*100}% - 3.4em)`;w.append(b,el('strong','',bil(n)));l.append(el('span','',NAMA[i]),w);L.append(l)}$('g4').replaceChildren(L)}};
+const ambil=async()=>{try{const r=await fetch('/visitors/data',{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();$('galat').hidden=true;$('isi').hidden=false;gambar(d)}catch(e){$('galat').textContent='Angka terbaru tidak bisa diambil. Halaman ini mencoba lagi sendiri.';$('galat').hidden=false}};
+ambil();setInterval(()=>{if(!document.hidden)ambil()},10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ambil()});addEventListener('scroll',tutup,{passive:true});
+</script>
+</body>
+</html>

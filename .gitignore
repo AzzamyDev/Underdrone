@@ -2,3 +2,4 @@ node_modules/
 tools/.osm/
 tools/.suara/
 __pycache__/
+data/

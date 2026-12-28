@@ -75,14 +75,15 @@ Saat balapan, arah drone mengikuti lintasan, jadi stik kiri dan kanan sama-sama 
 
 Buka peta, lalu pilih marker di peta atau di daftar:
 
-- **Titik sendiri:** klik kanan di peta, atau tahan setengah detik di layar sentuh. Di controller, arahkan dengan stik kanan lalu tekan X.
+- **Titik sendiri:** klik kanan di peta, atau tahan setengah detik di layar sentuh. Di controller, arahkan bidikan lalu tekan X.
+- **Dengan controller:** stik kiri menggeser peta, RT dan LT untuk zum, A memilih tempat di bidikan, dan D-pad untuk daftar. Di remote DJI: stik kanan menggeser, roda kiri untuk zum, stik kiri untuk daftar.
 - **Tandai:** panah penunjuk arah.
 - **Autopilot:** drone terbang sendiri mengikuti jalan. Baterai tetap berkurang. Tekan tombol gerak untuk membatalkan.
 - **Teleport:** Rp10 rb ditambah Rp2 rb per 100 m.
 
 ### Cheat
 
-Masukkan saat menu Jeda terbuka.
+Masukkan saat menu Jeda terbuka. Daftarnya juga ada di tiga plang di kota: dekat Garasi Sarinah, SPKLU Monas Selatan, dan Garasi Menteng.
 
 | Cheat | Keyboard | HP, usap di layar | Controller |
 |---|---|---|---|
@@ -153,8 +154,17 @@ Baris `Host` wajib ada. Tanpa itu, server menolak sambungan online.
 | `PORT` | 3000 | Port server |
 | `MAX_PER_ROOM` | 16 | Pemain per ruang |
 | `MAX_TOTAL` | 200 | Pemain di seluruh server |
+| `STATISTIK` | `data/statistik.json` | Letak berkas statistik, atau `mati` supaya tidak disimpan |
 
 Buka `/status` untuk melihat jumlah pemain dan ruang.
+
+## Statistik pengunjung
+
+Buka `/visitors`. Halaman ini terbuka untuk umum: jumlah yang sedang online, kunjungan, lama bermain, jam ramai, dan balapan yang paling sering dimainkan.
+
+Lama bermain hanya dihitung saat terbang di kota atau balapan. Nama, alamat IP, dan lokasi tidak disimpan; pengunjung dibedakan lewat kode acak di browser.
+
+Angkanya disimpan di `data/statistik.json`, jadi hosting perlu penyimpanan tetap. Di hosting yang menghapus berkas tiap dipasang ulang, seperti paket gratis Render, angkanya kembali nol.
 
 ## Data peta
 
