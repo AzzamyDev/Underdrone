@@ -3,3 +3,4 @@ tools/.osm/
 tools/.suara/
 __pycache__/
 data/
+tests/.kinerja/

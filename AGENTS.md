@@ -29,6 +29,7 @@ python tools/suara.py        # olah ulang public/suara dari tools/.suara, perlu 
 pip install playwright       # sekali saja, untuk uji
 playwright install chromium
 python tests/solo.py         # peta, tabrakan, lalu lintas, gambar, 15 balapan, 5 tempat rintangan. Satu bagian: python tests/solo.py balapan
+python tests/kinerja.py      # waktu bingkai, segitiga, panggilan gambar. acuan menyimpan, banding membandingkan
 python tests/remote.py        # remote DJI dengan port serial tiruan
 python tests/suara.py        # musik, suara drone, kendaraan, mengisi daya
 python tests/bentuk.py       # model 3D drone dan kendaraan
@@ -73,12 +74,12 @@ Cari judul komentar `/* ---------- Nama ---------- */`:
 | Lintasan | `TR[]` dari `KOTA.lintasan`, `TMP[]` (lima tempat rintangan: rute, tinggi, medali, kemampuan lawan, lampu), `useTrack(i)`, `TOP` (batas tinggi saat balapan), `DS` (ukuran drone) |
 | Panggung | `U` (uniform bersama), `lampu()`, shader fasad `FACADE`, `patch()` |
 | Tabrakan dan bentuk | `solidB()` kotak miring, `solidP()` poligon, `near()`, `keB()` (jarak ke dinding), `Geo()` |
-| Petak dunia | `TL` (petak 250 m), `MT` (bahan bersama), `SM` dan `ED` (graf jalan), `keJalan()` |
+| Petak dunia | `TL` (petak 250 m; `fac`/`solid` dipecah 125 m), `MT` (bahan bersama), `SM` dan `ED` (graf jalan), `keJalan()` |
 | Kota | `POI` (garasi, SPKLU, balapan), `EV` (daftar balapan), gedung, tanah, marka, rel, penyeberangan |
 | Landmark | Monas, Bundaran HI, Istiqlal, Katedral, Istana Merdeka |
 | Rintangan | Balapan jalanan: `ADEGAN` (daftar adegan: panjang, lebar jalan yang cocok, bobot, isi), `taruhR()` (model), `kotakR()` dan `batangR()` (tabrakan), `kendR()` (kendaraan berhenti), `tulisR()` dan `TULIS` (semua tulisan), `isiAdegan()` (pemilihan), `susunRintangan()` (yang terlihat) |
 | Tempat rintangan | `tempat()` (kerangka bersama), `dinding()`, `benda()`, `pintu()`, `kipas()`, `ayun()`, `ban()`, `lift()`, `pintuGeser()`, `pecah()`, `celah()` (jarak ke rintangan), `tempatHidup()`. Isi tiap tempat di bawahnya |
-| Hanya gambar yang terlihat | `saring()` (petak terlihat), `perabot()` (benda kecil dibuat saat didekati), peta cahaya |
+| Hanya gambar yang terlihat | `saring()` (petak terlihat, `Box3`, occlusion `diBalik()`), `susunLampu()`, `alir()` (lepas/unggah buffer GPU), `perabot()` (benda kecil dibuat saat didekati), peta cahaya |
 | Lalu lintas Jakarta | `VT` (jenis kendaraan), `drive()`, `muncul()`, `lanjut()` (pilih belokan), `susunMobil()` (pilih yang terlihat, dekat atau jauh), KRL |
 | Drone | `MD` (model dari GLB), `muatGlb()`, `RANGKA` (letak rotor dan baterai tiap bodi), `mkDrone()` |
 | Suara | `SU` (rekaman), `saluran()` (suara berulang), `sekali()`, `droneSnd()` (motor buatan kode, beda tipis tiap baling-baling di `BILAH`), `jalanSnd()` (6 kendaraan terdekat, KRL, SPKLU), `klakson()`, empat jalur keras-pelan (`mus`, `jD`, `jK`, `jE`), panel `#aud` di Jeda dan di Kontrol & audio (`JALUR`, simpanan `sv.aV` dan kawan-kawan, 80 = bawaan), `lagu()` (musik garasi dan kota). Balapan memakai irama buatan kode di `music()`. |
@@ -108,7 +109,18 @@ Aturan gambar kota:
 - Lapisan tanah digambar berurutan (`URUT`) tanpa kedalaman, jadi ketinggiannya semua 0.
 - Lapis kamera 0 ikut dipantulkan jalan, lapis 1 tidak.
 - Di shader pakai `uC` untuk posisi kamera. `cameraPosition` tidak diisi three.js untuk `MeshBasicMaterial`.
+- Noise permukaan rapat memakai `nsK()`: di HP `uNf` 0, dan noise yang lebih kecil dari piksel dipudarkan supaya jalan yang kena lampu tidak berbintik.
+- Tekstur aspal `aspalT` di HP tidak memakai 17.000 bintik kecil; tambalan dan retakan tetap ada.
 - `terang(x,z,jari,warna,kuat)` menambah cahaya ke peta cahaya, `titik()` menambah titik lampu.
+- Tiang lampu tidak masuk geometri petak: letaknya di `t.lp`, digambar `LAMPUG` lewat `susunLampu()`.
+- Rambu hijau memakai satu atlas `rambuT`. Papan nama sudah atlas.
+- Petak di atas 150 m memakai `MT.facL`/`facJL`: shader `FACADEJ` tanpa ruang di balik jendela.
+- Occlusion: peta cakrawala 256 arah. Sembunyikan hanya bila seluruh benda lebih rendah dan lebih jauh dari gedung penutup. Dilewati di atas 32 m, di dalam gedung, atau di bawah tanah. `droneLiar.tutup = false` mematikannya.
+- `alir()` membuang buffer GPU petak yang lebih jauh dari jarak pandang + 90 m, mengunggah paling banyak 2 petak per bingkai. Data tabrakan tetap di memori. Jangan `dispose` geometri pohon: dipakai bersama.
+- MSAA kanvas hanya di grafik ringan. Grafik sedang dan tinggi sudah digambar ke `rtM`.
+- Rasio piksel: PC `[1.1,1.25,1.6][GQ]`, HP/sentuh `[1.5,2,2][GQ]`, keduanya dibatasi `devicePixelRatio`. Turun otomatis tidak di bawah 0.75 di PC dan 1.25 di HP.
+- Turun grafik otomatis disimpan di `sv.gqA`. Pilihan manual `sv.gfx` tidak ditimpa.
+- `rintangan.glb` diunduh setelah drone, kendaraan, pohon, dan bangunan siap, atau segera saat balapan dipilih.
 
 Lintasan bertingkat dan rintangan:
 - Titik lintasan boleh punya `py` (tinggi dasar) dan `tt` (tinggi langit-langit). `P(s,x,y)` sudah menambahkan `py`, jadi `y` selalu dihitung dari lantai lintasan. Lintasan jalanan tidak memakainya.
@@ -208,6 +220,7 @@ Server hanya meneruskan keadaan antar pemain dalam satu ruang. Yang disimpan ke 
 droneLiar.manual = true          // hentikan putaran game
 droneLiar.paksaAdegan = true     // adegan tetap diputar walau manual
 droneLiar.setGQ(0)               // grafik ringan
+droneLiar.tutup = false          // matikan occlusion
 droneLiar.toCity(100, -640, 0)   // pindah ke kota (lapangan Monas)
 droneLiar.start(droneLiar.EV[1]) // mulai balapan
 droneLiar.me.auto = true         // drone pemain jalan sendiri
@@ -218,7 +231,7 @@ droneLiar.draw(1/60)             // gambar satu bingkai
 
 ## Status
 
-Sudah lolos uji otomatis: peta, tabrakan, semua balapan, lalu lintas, remote tiruan, dan online dengan tiga pemain di satu komputer.
+Sudah lolos uji otomatis: peta, tabrakan, semua balapan, lalu lintas, gambar, cuaca, tampilan, remote tiruan, dan online dengan tiga pemain di satu komputer. FPS di HP asli belum diukur.
 
 Belum pernah diuji: HP sungguhan, controller sungguhan, remote DJI sungguhan, dan main lewat internet.
 
